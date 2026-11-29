@@ -27,6 +27,7 @@ export default function MobileDrawer({ isOpen, onClose, cartCount, wishlistCount
     { label: 'Track order', to: '/track' },
     { label: 'Old-clothes exchange ♻', to: '/recycle' },
     { label: 'Bulk orders', to: '/bulk' },
+    { label: 'About us', to: '/about' },
     { label: 'Shipping Policy', to: '/shipping' },
     { label: 'Returns & Refunds', to: '/refunds' },
     { label: 'Contact', to: '/contact' }
