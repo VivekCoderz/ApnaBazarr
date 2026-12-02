@@ -103,8 +103,11 @@ const imageOnly = (allowGif) => {
 // One file per request, no extra text fields beyond a couple of small ones
 const limitsFor = (fileSize) => ({ fileSize, files: 1, fields: 5, fieldSize: 1024, parts: 7 });
 
-const IMAGE_MAX = 5 * MB;
-const VIDEO_MAX = 50 * MB;
+// Vercel functions accept at most 4.5 MB per request, so uploads through the API are capped
+// at 4 MB there (multer then answers with a clear "File is too large" message).
+const ON_VERCEL = Boolean(process.env.VERCEL);
+const IMAGE_MAX = ON_VERCEL ? 4 * MB : 5 * MB;
+const VIDEO_MAX = ON_VERCEL ? 4 * MB : 50 * MB;
 
 const uploadProductImage = multer({ storage: productImageStorage, fileFilter: imageOnly(true), limits: limitsFor(IMAGE_MAX) });
 const uploadProductVideo = multer({ storage: productVideoStorage, fileFilter: typeFilter(VIDEO_TYPES, 'video'), limits: limitsFor(VIDEO_MAX) });

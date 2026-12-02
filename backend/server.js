@@ -74,7 +74,9 @@ app.get('/api/health', (req, res) => {
 
 // Database Connection
 const MONGODB_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
-mongoose.connect(MONGODB_URI)
+// Serverless: one connection per warm instance, fail fast instead of buffering for 10s
+mongoose.set('bufferTimeoutMS', 8000);
+mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 })
   .then(() => {
     console.log("✅ Database connected to Dhagaro MongoDB");
   })
@@ -98,7 +100,13 @@ app.use((err, req, res, next) => {
   res.status(status).json({ success: false, message, error: message });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Dhagaro Backend running`);
-});
+// On Vercel the app is imported by api/index.js and run as a serverless function;
+// `node server.js` (local or any normal host) still starts a regular server.
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Dhagaro Backend running`);
+  });
+}
+
+module.exports = app;

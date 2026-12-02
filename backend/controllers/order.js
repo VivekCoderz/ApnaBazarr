@@ -282,7 +282,7 @@ module.exports.createOrder = async (req, res) => {
       if (voucher && voucher.code === EXCHANGE_CODE) await releaseExchangeCredit(voucher.sourceOrderId, orderId);
       throw err;
     });
-    notifyNewOrder(newOrder);
+    await notifyNewOrder(newOrder);
     rememberAddressForViewer(req, shippingAddress);
 
     res.status(201).json({
@@ -513,7 +513,7 @@ module.exports.verifyRazorpayPayment = async (req, res) => {
       if (e && e.code === 11000) { const dup = new Error('duplicate payment'); dup.status = 409; throw dup; }
       throw e;
     });
-    notifyNewOrder(newOrder);
+    await notifyNewOrder(newOrder);
     rememberAddressForViewer(req, shippingAddress);
 
     return res.status(201).json({
