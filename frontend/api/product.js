@@ -1,7 +1,7 @@
 // Serves /product/:id with the product's name, price and photo in the <head>, so links
 // shared on WhatsApp/Instagram/Facebook show a rich preview card. The React app still
 // renders the page as usual in the browser.
-const BACKEND_URL = process.env.VITE_API_URL || 'https://apnabazarr-backend.onrender.com';
+const BACKEND_URL = process.env.VITE_API_URL || 'https://dhagaro-api.onrender.com';
 
 const escapeHtml = (text) =>
   String(text ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

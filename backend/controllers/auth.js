@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const { publicAddress } = require('../utils/address');
 
 // Session cookie: httpOnly (JS can't read it), Secure, and SameSite=None because the
-// shop (vercel.app) and the API (onrender.com) are different sites. Lifetime matches
+// shop (vercel.app) and the API (dhagaro-api.onrender.com) are different sites. Lifetime matches
 // the JWT expiry so the browser drops it when the token stops working.
 const SESSION_DAYS = 7;
 const SESSION_COOKIE = {
