@@ -500,7 +500,7 @@ export default function Header({
                   <Link
                     to={categoryHref(name)}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative flex h-12 items-center px-3 text-[15px] font-semibold transition-colors ${active ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
+                    className={`relative flex h-12 items-center whitespace-nowrap px-3 text-[15px] font-semibold transition-colors ${active ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
                   >
                     {categoryLabel(name)}
                     {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand-cta" />}
@@ -511,18 +511,18 @@ export default function Header({
             <li>
               <Link
                 to="/shop"
-                className={`relative flex h-12 items-center px-3 text-[15px] font-semibold transition-colors ${pathname === '/shop' && !activeCategory ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
+                className={`relative flex h-12 items-center whitespace-nowrap px-3 text-[15px] font-semibold transition-colors ${pathname === '/shop' && !activeCategory ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
               >
                 All products
               </Link>
             </li>
           </ul>
-          <div className="flex items-center gap-5 text-sm font-semibold">
+          <div className="flex items-center gap-4 whitespace-nowrap text-sm font-semibold xl:gap-5">
             <Link to="/reseller" className="flex h-12 items-center gap-1.5 text-brand-navy hover:text-brand-cta">
               <span className="h-2 w-2 rounded-full bg-brand-orange" aria-hidden="true" />
               Become a Reseller
             </Link>
-            <Link to="/bulk" className="flex h-12 items-center text-brand-navy hover:text-brand-cta">
+            <Link to="/bulk" className="hidden h-12 items-center text-brand-navy hover:text-brand-cta xl:flex">
               Bulk orders
             </Link>
             <Link to="/track" className="flex h-12 items-center text-brand-navy hover:text-brand-cta">
@@ -531,7 +531,7 @@ export default function Header({
             <Link to="/about" className="flex h-12 items-center text-brand-navy hover:text-brand-cta">
               About us
             </Link>
-            <a href={whatsappUrl()} target="_blank" rel="noreferrer" className="flex h-12 items-center gap-1.5 text-slate-600 hover:text-brand-navy">
+            <a href={whatsappUrl()} target="_blank" rel="noreferrer" className="hidden h-12 items-center gap-1.5 text-slate-600 hover:text-brand-navy min-[1360px]:flex">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Help: {PHONE_DISPLAY}
             </a>

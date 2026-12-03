@@ -19,7 +19,7 @@ import {
   ChevronDown, MessageCircle, Factory, PackageCheck, ClipboardCheck, ShoppingBag, Home as HomeIcon,
   UserPlus, Share2, Wallet, Phone, Mail, ArrowRight
 } from 'lucide-react';
-import HeroBanner from '../components/HeroBanner';
+import PhotoBanners from '../components/PhotoBanners';
 import TrustStrip from '../components/TrustStrip';
 import ExchangeBand from '../components/ExchangeBand';
 import FounderNote from '../components/FounderNote';
@@ -223,7 +223,7 @@ export default function HomePage({
   });
   return (
     <div>
-      <HeroBanner products={products} loading={loading} />
+      <PhotoBanners />
 
       {/* Old-clothes exchange: always visible on the first screen */}
       <ExchangeBand />
