@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Users, Loader2, Check, Copy } from 'lucide-react';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
   const parts = value.split(`; ${name}=`);
@@ -128,12 +129,16 @@ export default function AdminResellersPage() {
                   <p className="text-sm font-semibold">{r.name} <span className="text-xs font-normal text-slate-500">· {r.code}</span></p>
                   <p className="text-xs text-slate-500 break-all">{r.email}</p>
                   {r.phone && <a href={`tel:${r.phone}`} className="text-xs font-medium text-brand-navy">{r.phone}</a>}
+                  <p className="text-xs text-slate-500">
+                    {r.joinedAt && <>Reseller since {fmtDate(r.joinedAt)}</>}
+                    {r.accountCreatedAt && <> · Account made {fmtDate(r.accountCreatedAt)}</>}
+                  </p>
                   <button onClick={() => copyUpi(r.upiId)} className="mt-1 flex min-h-9 items-center gap-1.5 text-xs font-medium text-brand-navy cursor-pointer">
                     UPI: {r.upiId} {copiedUpi === r.upiId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
                 <div className="text-right text-xs text-slate-600">
-                  <p>{r.stats.orders} orders · Earned ₹{r.stats.earned}</p>
+                  <p>{r.stats.referred ?? r.stats.orders} referred · {r.stats.orders} delivered · Earned ₹{r.stats.earned}</p>
                   <p className="text-sm font-semibold text-brand-cta">Pending ₹{r.stats.pending}</p>
                 </div>
               </div>

@@ -105,12 +105,13 @@ module.exports.adminListResellers = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Forbidden.' });
     }
     const resellers = await User.find({ 'resellerProfile.code': { $exists: true } })
-      .select('name email resellerProfile')
+      .select('name email resellerProfile createdAt')
       .sort({ 'resellerProfile.joinedAt': -1 });
     const orders = await Order.find({ resellerId: { $exists: true } }).sort({ createdAt: -1 });
 
     const result = resellers.map(r => {
-      const own = orders.filter(o => String(o.resellerId) === String(r._id) && o.orderStatus === 'Delivered');
+      const referred = orders.filter(o => String(o.resellerId) === String(r._id));
+      const own = referred.filter(o => o.orderStatus === 'Delivered');
       const earned = own.reduce((acc, o) => acc + o.resellerCommission, 0);
       const paid = own.filter(o => o.resellerPayoutStatus === 'paid').reduce((acc, o) => acc + o.resellerCommission, 0);
       return {
@@ -118,6 +119,7 @@ module.exports.adminListResellers = async (req, res) => {
         name: r.name,
         email: r.email,
         ...r.resellerProfile.toObject(),
+        accountCreatedAt: r.createdAt,
         orders: own.map(o => ({
           orderId: o.orderId,
           createdAt: o.createdAt,
@@ -126,7 +128,7 @@ module.exports.adminListResellers = async (req, res) => {
           commission: o.resellerCommission,
           payoutStatus: o.resellerPayoutStatus
         })),
-        stats: { orders: own.length, earned, paid, pending: earned - paid }
+        stats: { orders: own.length, referred: referred.length, earned, paid, pending: earned - paid }
       };
     });
 
