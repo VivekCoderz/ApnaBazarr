@@ -1,6 +1,9 @@
 const User = require('../models/User');
 const Order = require('../models/Order');
 const Setting = require('../models/Setting');
+const Visit = require('../models/Visit');
+const Product = require('../models/Product');
+const mongoose = require('mongoose');
 
 async function getCommissionPercent() {
   const setting = await Setting.findOne({ key: 'reseller_commission_percent' });
@@ -109,9 +112,33 @@ module.exports.adminListResellers = async (req, res) => {
       .sort({ 'resellerProfile.joinedAt': -1 });
     const orders = await Order.find({ resellerId: { $exists: true } }).sort({ createdAt: -1 });
 
+    // What each reseller's ?ref= link brought in (anonymous visitor events, last 180 days):
+    // people, product views per product, add-to-carts, checkouts and the last click.
+    const codes = resellers.map(r => r.resellerProfile?.code).filter(Boolean);
+    const rows = codes.length ? await Visit.aggregate([
+      { $match: { ref: { $in: codes } } },
+      { $group: { _id: { ref: '$ref', type: '$type', productId: '$productId' }, n: { $sum: 1 }, vids: { $addToSet: '$vid' }, last: { $max: '$at' } } }
+    ]) : [];
+    const productIds = [...new Set(rows.map(x => x._id.productId).filter(id => mongoose.isValidObjectId(id)))];
+    const names = productIds.length ? await Product.find({ _id: { $in: productIds } }).select('name').lean() : [];
+    const nameOf = Object.fromEntries(names.map(p => [String(p._id), p.name]));
+    const linkStats = {};
+    for (const x of rows) {
+      const s = linkStats[x._id.ref] || (linkStats[x._id.ref] = { people: new Set(), productViews: {}, addToCart: 0, checkouts: 0, lastClick: null });
+      x.vids.forEach(v => s.people.add(v));
+      if (!s.lastClick || x.last > s.lastClick) s.lastClick = x.last;
+      if (x._id.type === 'product' && x._id.productId) {
+        const name = nameOf[x._id.productId] || 'Removed product';
+        s.productViews[name] = (s.productViews[name] || 0) + x.n;
+      }
+      if (x._id.type === 'add_to_cart') s.addToCart += x.n;
+      if (x._id.type === 'checkout') s.checkouts += x.n;
+    }
+
     const result = resellers.map(r => {
       const referred = orders.filter(o => String(o.resellerId) === String(r._id));
       const own = referred.filter(o => o.orderStatus === 'Delivered');
+      const ls = linkStats[r.resellerProfile?.code];
       const earned = own.reduce((acc, o) => acc + o.resellerCommission, 0);
       const paid = own.filter(o => o.resellerPayoutStatus === 'paid').reduce((acc, o) => acc + o.resellerCommission, 0);
       return {
@@ -128,6 +155,17 @@ module.exports.adminListResellers = async (req, res) => {
           commission: o.resellerCommission,
           payoutStatus: o.resellerPayoutStatus
         })),
+        // Orders placed with the code that are not delivered yet (no payout until delivered)
+        openOrders: referred.filter(o => o.orderStatus !== 'Delivered').map(o => ({
+          orderId: o.orderId, createdAt: o.createdAt, totalAmount: o.totalAmount, orderStatus: o.orderStatus, commission: o.resellerCommission
+        })),
+        link: {
+          people: ls ? ls.people.size : 0,
+          lastClick: ls ? ls.lastClick : null,
+          addToCart: ls ? ls.addToCart : 0,
+          checkouts: ls ? ls.checkouts : 0,
+          products: ls ? Object.entries(ls.productViews).sort((a, b) => b[1] - a[1]).map(([name, views]) => ({ name, views })) : []
+        },
         stats: { orders: own.length, referred: referred.length, earned, paid, pending: earned - paid }
       };
     });

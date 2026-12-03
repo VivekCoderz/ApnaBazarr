@@ -33,7 +33,8 @@ router.post('/event', limiters.analytics, async (req, res) => {
       device: /mobile|android|iphone|ipad/i.test(ua) ? 'mobile' : 'desktop',
       newVisitor: b.newVisitor === true,
       pincode: /^\d{6}$/.test(String(b.pincode || '')) ? String(b.pincode) : '',
-      orderId: b.type === 'order' ? clean(b.orderId, 30) : ''
+      orderId: b.type === 'order' ? clean(b.orderId, 30) : '',
+      ref: /^[A-Z0-9]{3,20}$/.test(String(b.ref || '').toUpperCase()) ? String(b.ref).toUpperCase() : ''
     });
     res.status(204).end();
   } catch (err) {

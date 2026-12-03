@@ -3,6 +3,7 @@
 // `vid` is a random id kept in this browser, `sid` a random id for this visit (30 min idle = new visit).
 import { getSource } from './source';
 import { getSavedPincode } from './location';
+import { getReferral } from './referral';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const VID_KEY = 'dhagaro_vid';
@@ -53,7 +54,9 @@ export function track(type, data = {}) {
       source: getSource(),
       newVisitor: isNew,
       pincode: (() => { try { return getSavedPincode() || ''; } catch { return ''; } })(),
-      orderId: data.orderId ? String(data.orderId) : ''
+      orderId: data.orderId ? String(data.orderId) : '',
+      // Reseller code from a ?ref= link (kept 30 days): shows the admin what each reseller's link brings
+      ref: getReferral()
     });
     fetch(`${BASE_URL}/analytics/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
   } catch {

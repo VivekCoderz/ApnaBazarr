@@ -16,11 +16,14 @@ const visitSchema = new mongoose.Schema({
   pincode: { type: String, default: '' },
   // On an 'order' event: the order it created
   orderId: { type: String, default: '' },
+  // Reseller code if this browser arrived through a reseller's ?ref= link (last 30 days)
+  ref: { type: String, default: '' },
   at: { type: Date, default: Date.now }
 });
 
 visitSchema.index({ at: 1 }, { expireAfterSeconds: 180 * 24 * 3600 });
 visitSchema.index({ type: 1, at: -1 });
 visitSchema.index({ vid: 1, at: -1 });
+visitSchema.index({ ref: 1, at: -1 });
 
 module.exports = mongoose.model('Visit', visitSchema);

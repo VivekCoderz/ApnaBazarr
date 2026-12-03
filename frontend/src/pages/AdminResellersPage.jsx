@@ -142,6 +142,27 @@ export default function AdminResellersPage() {
                   <p className="text-sm font-semibold text-brand-cta">Pending ₹{r.stats.pending}</p>
                 </div>
               </div>
+              {r.link && (
+                <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                  <p className="font-semibold text-ink">
+                    Link: {r.link.people} {r.link.people === 1 ? 'person' : 'people'} came
+                    {r.link.addToCart > 0 && <> · {r.link.addToCart} added to cart</>}
+                    {r.link.checkouts > 0 && <> · {r.link.checkouts} reached checkout</>}
+                    {r.link.lastClick && <span className="font-normal text-slate-500"> · last click {fmtDate(r.link.lastClick)}</span>}
+                  </p>
+                  {r.link.products.length > 0
+                    ? <p className="mt-1">Products they looked at: {r.link.products.map(p => `${p.name} (${p.views})`).join(', ')}</p>
+                    : <p className="mt-1 text-slate-500">Nobody has opened a product through this reseller's link yet.</p>}
+                </div>
+              )}
+              {r.openOrders?.length > 0 && (
+                <div className="border-t border-line pt-2 text-xs">
+                  <p className="font-semibold text-ink">Not delivered yet</p>
+                  {r.openOrders.map(o => (
+                    <p key={o.orderId} className="text-slate-700">{o.orderId} · {fmtDate(o.createdAt)} · ₹{o.totalAmount} · {o.orderStatus} · commission ₹{o.commission} after delivery</p>
+                  ))}
+                </div>
+              )}
               {r.orders.length > 0 && (
                 <div className="divide-y divide-line border-t border-line">
                   {r.orders.map(o => (
