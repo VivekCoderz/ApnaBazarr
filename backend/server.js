@@ -23,6 +23,7 @@ const reviewRoute = require('./routes/review.js');
 const settingRoute = require('./routes/setting.js');
 const resellerRoute = require('./routes/reseller.js');
 const analyticsRoute = require('./routes/analytics.js');
+const sourcingRoute = require('./routes/sourcing.js');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -62,6 +63,7 @@ app.use('/reviews', reviewRoute);
 app.use('/settings', settingRoute);
 app.use('/reseller', resellerRoute);
 app.use('/analytics', analyticsRoute);
+app.use('/sourcing', sourcingRoute);
 
 app.get('/api/health', (req, res) => {
   res.json({

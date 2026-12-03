@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, ShoppingBag, Package, TrendingUp, MessageSquare, Star, Store, Settings,
-  MoreHorizontal, Users, ExternalLink, LogOut, ChevronRight, Eye
+  MoreHorizontal, Users, ExternalLink, LogOut, ChevronRight, Eye, MapPin
 } from 'lucide-react';
 import { SELLER_MARKETPLACE_ENABLED } from '../config/store';
 import { BASE_URL, adminHeaders } from './admin/adminApi';
@@ -16,6 +16,7 @@ import FeedbackPanel from './admin/FeedbackPanel';
 import SettingsPanel from './admin/SettingsPanel';
 import SellersPanel from './admin/SellersPanel';
 import VisitorsPanel from './admin/VisitorsPanel';
+import SourcingPanel from './admin/SourcingPanel';
 
 // Hooks live in the inner component so the early return never changes the hook order
 export default function AdminDashboardModal(props) {
@@ -112,6 +113,7 @@ function AdminDashboardContent({
     { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: newOrders },
     { id: 'visitors', label: 'Visitors', icon: Eye },
     { id: 'products', label: 'Products', icon: Package },
+    { id: 'sourcing', label: 'Sourcing', icon: MapPin },
     { id: 'profit', label: 'Profit', icon: TrendingUp },
     { id: 'feedbacks', label: 'Feedback', icon: MessageSquare, count: feedbacks.length },
     { id: 'reviews', label: 'Reviews', icon: Star, count: allReviews.length },
@@ -186,6 +188,9 @@ function AdminDashboardContent({
       break;
     case 'visitors':
       content = <VisitorsPanel />;
+      break;
+    case 'sourcing':
+      content = <SourcingPanel />;
       break;
     case 'profit':
       content = <ProfitPanel orders={orders} products={products} />;
