@@ -1,18 +1,18 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
-// Start downloading the catalogue (GET /products) while the JS bundle is still loading,
-// instead of after React's first render. The app's fetch() reuses this response.
-// Only added when VITE_API_URL is set, so the URL is never a broken placeholder.
-function preloadCatalogue(apiUrl) {
+// Start downloading the catalogue while the JS bundle is still loading, instead of after
+// React's first render. The app's fetch('/api/catalog') reuses this response (same URL,
+// same origin). Only added for production builds (local dev has no /api functions).
+function preloadCatalogue(isProd) {
   return {
     name: 'preload-catalogue',
     transformIndexHtml() {
-      if (!apiUrl) return [];
+      if (!isProd) return [];
       return [{
         tag: 'link',
-        attrs: { rel: 'preload', href: `${apiUrl.replace(/\/$/, '')}/products`, as: 'fetch', crossorigin: 'anonymous' },
+        attrs: { rel: 'preload', href: '/api/catalog', as: 'fetch', crossorigin: 'anonymous' },
         injectTo: 'head'
       }];
     }
@@ -20,12 +20,11 @@ function preloadCatalogue(apiUrl) {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
     plugins: [
       react(),
       tailwindcss(),
-      preloadCatalogue(env.VITE_API_URL),
+      preloadCatalogue(mode === 'production'),
     ],
     build: {
       rollupOptions: {

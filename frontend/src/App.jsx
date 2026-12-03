@@ -142,7 +142,13 @@ function AppContent() {
       }
     } catch { /* no cache */ }
     try {
-      const res = await fetch(`${BASE_URL}/products`);
+      // In production the catalogue comes from the CDN-cached /api/catalog (api/catalog.js);
+      // if that fails, ask the backend directly. Local dev has no /api, so it uses the backend.
+      let res = null;
+      if (import.meta.env.PROD) {
+        try { res = await fetch('/api/catalog'); if (!res.ok) res = null; } catch { res = null; }
+      }
+      if (!res) res = await fetch(`${BASE_URL}/products`);
       const result = await res.json();
       if (result.success && result.data) {
         setProducts(result.data);
