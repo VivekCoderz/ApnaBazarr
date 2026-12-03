@@ -86,12 +86,23 @@ function priceError(update, requirePrice) {
   return null;
 }
 
+// The public product list is the busiest request on the site (every visit loads it), so the
+// built response is kept in memory for a short time and rebuilt after any product change.
+// Sales and rating counts may lag by up to CACHE_MS; prices and stock refresh on every edit.
+const CACHE_MS = 60 * 1000;
+let listCache = { at: 0, body: null };
+const clearListCache = () => { listCache = { at: 0, body: null }; };
+router.use((req, res, next) => { if (req.method !== 'GET') clearListCache(); next(); });
+
 // GET /products - fetch all products from MongoDB
 router.get('/', async (req, res) => {
   try {
     // ?includeHidden=1 is honoured for admins only (admin panel needs hidden products to un-hide them)
     const showHidden = req.query.includeHidden === '1' && await isAdminRequest(req);
-    let products = await Product.find(showHidden ? {} : ACTIVE_FILTER).populate('seller', 'name email sellerProfile').sort({ createdAt: -1 });
+    if (!showHidden && listCache.body && Date.now() - listCache.at < CACHE_MS) {
+      return res.json(listCache.body);
+    }
+    let products = await Product.find(showHidden ? {} : ACTIVE_FILTER).populate('seller', 'name email sellerProfile').sort({ createdAt: -1 }).lean();
     
     // Filter out products from rejected/suspended sellers
     const approvedProducts = products.filter(p => {
@@ -100,18 +111,16 @@ router.get('/', async (req, res) => {
       return (p.seller.sellerProfile?.status || 'approved') === 'approved';
     });
 
-    const allReviews = await Review.find();
-    const allOrders = await Order.find();
-
-    const salesMap = {};
-    allOrders.forEach(order => {
-      if (order.items) {
-        order.items.forEach(item => {
-          const pId = String(item.productId);
-          salesMap[pId] = (salesMap[pId] || 0) + (item.quantity || 1);
-        });
-      }
-    });
+    // Only the fields the counts need (loading every full review and order made this
+    // request slower with every new order)
+    const [allReviews, sales] = await Promise.all([
+      Review.find({}, 'productId verified rating').lean(),
+      Order.aggregate([
+        { $unwind: '$items' },
+        { $group: { _id: '$items.productId', qty: { $sum: { $ifNull: ['$items.quantity', 1] } } } }
+      ])
+    ]);
+    const salesMap = Object.fromEntries(sales.map(s => [String(s._id), s.qty]));
 
     // Format response to ensure ID maps correctly for frontend
     // Public response: never include costPrice/margin, only the derived delivery hint
@@ -161,7 +170,9 @@ router.get('/', async (req, res) => {
       };
     });
 
-    res.json({ success: true, count: formatted.length, data: formatted });
+    const body = { success: true, count: formatted.length, data: formatted };
+    if (!showHidden) listCache = { at: Date.now(), body };
+    res.json(body);
   } catch (err) {
     sendError(res, err);
   }
