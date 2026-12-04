@@ -217,8 +217,8 @@ export default function HomePage({
   const isTabletUp = useMinWidth(768);
   useFaqSchema(FAQS);
   useSeo({
-    title: 'Dhagaro | Bath Mats in Panipat & Online from ₹129 · Cash on Delivery',
-    description: 'Soft, absorbent bath mats straight from Panipat makers, from ₹129. Cash on delivery, free delivery in Panipat, ₹499+ free delivery across India and 7-day easy returns.',
+    title: 'Dhagaro | Affordable Home Textiles from Panipat',
+    description: 'Dhagaro brings affordable home textiles straight from Panipat to your home: bath mats, towels, bedsheets and cushion covers, checked by our team, with cash on delivery and 7-day easy returns.',
     path: '/'
   });
   return (

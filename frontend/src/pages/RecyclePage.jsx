@@ -41,7 +41,7 @@ function useImpact() {
 export default function RecyclePage() {
   const impact = useImpact();
   useSeo({
-    title: 'Old Clothes Recycling in Panipat: Get ₹40 Off | Dhagaro',
+    title: 'Old Clothes Recycling in Panipat | Dhagaro',
     description: 'Textile recycling made easy in Panipat: hand over 1 kg+ of old clothes when we deliver. Panipat recyclers turn them back into yarn, and your next ₹199+ order is ₹40 off.',
     path: '/recycle'
   });

@@ -4,8 +4,8 @@
 import { useEffect } from 'react';
 
 export const SITE_URL = 'https://dhagaro.vercel.app';
-export const DEFAULT_TITLE = 'Dhagaro | Bath Mats from Panipat from ₹129 · Cash on Delivery';
-export const DEFAULT_DESCRIPTION = 'Buy soft, anti-slip bath mats online straight from Panipat, from ₹129. Cash on delivery, free delivery in Panipat and 7-day easy returns. Bedsheets, towels and cushion covers coming soon.';
+export const DEFAULT_TITLE = 'Dhagaro | Affordable Home Textiles from Panipat';
+export const DEFAULT_DESCRIPTION = 'Dhagaro brings affordable home textiles straight from Panipat to your home: bath mats, towels, bedsheets and cushion covers, checked by our team, with cash on delivery and 7-day easy returns.';
 
 // First sentence of a text, at most `max` characters, cut at a word boundary
 export function firstSentence(text, max = 110) {
