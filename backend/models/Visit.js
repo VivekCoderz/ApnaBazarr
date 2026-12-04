@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const visitSchema = new mongoose.Schema({
   vid: { type: String, required: true },
   sid: { type: String, required: true },
-  type: { type: String, enum: ['page', 'product', 'add_to_cart', 'checkout', 'order'], required: true },
+  type: { type: String, enum: ['page', 'product', 'add_to_cart', 'checkout', 'order', 'share'], required: true },
   path: { type: String, default: '' },
   productId: { type: String, default: '' },
   source: { type: String, default: 'direct' },
@@ -18,6 +18,8 @@ const visitSchema = new mongoose.Schema({
   orderId: { type: String, default: '' },
   // Reseller code if this browser arrived through a reseller's ?ref= link (last 30 days)
   ref: { type: String, default: '' },
+  // On a 'share' event (a reseller tapped Share/Copy on their page): how it was shared
+  channel: { type: String, default: '' },
   at: { type: Date, default: Date.now }
 });
 

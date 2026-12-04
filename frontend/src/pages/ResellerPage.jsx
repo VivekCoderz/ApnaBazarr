@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { IndianRupee, Share2, Copy, Check, Wallet, Package, TrendingUp, Clock, Loader2, AlertCircle, Users, Truck, Sparkles } from 'lucide-react';
 import { whatsappShareUrl, productShareLink } from '../utils/referral';
+import { track } from '../utils/analytics';
 import { cloudinaryImage } from '../utils/format';
 import { useSeo } from '../utils/seo';
 
@@ -236,6 +237,7 @@ export default function ResellerPage({ currentUser, products = [], onAuthSuccess
                     <div className="mt-auto grid grid-cols-[1fr_auto] gap-1.5">
                       <a
                         href={whatsappShareUrl(product, code)}
+                        onClick={() => track('share', { productId: product.id, ref: code, channel: 'whatsapp' })}
                         target="_blank"
                         rel="noreferrer"
                         className="py-2 bg-[#25D366] hover:bg-[#1ebe5b] text-brand-navy rounded-lg text-[11px] font-black flex items-center justify-center gap-1"
@@ -243,7 +245,7 @@ export default function ResellerPage({ currentUser, products = [], onAuthSuccess
                         <Share2 className="w-3.5 h-3.5" /> WhatsApp
                       </a>
                       <button
-                        onClick={() => copyText(productShareLink(product.id, code), product.id)}
+                        onClick={() => { copyText(productShareLink(product.id, code), product.id); track('share', { productId: product.id, ref: code, channel: 'copy' }); }}
                         title="Copy link"
                         className="px-2.5 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50"
                       >

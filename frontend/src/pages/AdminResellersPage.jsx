@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Users, Loader2, Check, Copy } from 'lucide-react';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import ResellerLinkDetails from '../components/admin/ResellerLinkDetails';
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
@@ -21,6 +22,7 @@ export default function AdminResellersPage() {
   const [commissionPercent, setCommissionPercent] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [detailsFor, setDetailsFor] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState('');
 
   const load = async () => {
@@ -145,7 +147,7 @@ export default function AdminResellersPage() {
               {r.link && (
                 <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
                   <p className="font-semibold text-ink">
-                    Link: {r.link.people} {r.link.people === 1 ? 'person' : 'people'} came
+                    Link: {r.link.shares > 0 && <>shared {r.link.shares}× · </>}{r.link.people} {r.link.people === 1 ? 'person' : 'people'} came
                     {r.link.addToCart > 0 && <> · {r.link.addToCart} added to cart</>}
                     {r.link.checkouts > 0 && <> · {r.link.checkouts} reached checkout</>}
                     {r.link.lastClick && <span className="font-normal text-slate-500"> · last click {fmtDate(r.link.lastClick)}</span>}
@@ -153,8 +155,12 @@ export default function AdminResellersPage() {
                   {r.link.products.length > 0
                     ? <p className="mt-1">Products they looked at: {r.link.products.map(p => `${p.name} (${p.views})`).join(', ')}</p>
                     : <p className="mt-1 text-slate-500">Nobody has opened a product through this reseller's link yet.</p>}
+                  <button type="button" onClick={() => setDetailsFor(detailsFor === r.code ? null : r.code)} className="mt-2 min-h-9 rounded-lg border border-slate-300 bg-white px-3 font-semibold text-ink hover:bg-slate-50 cursor-pointer">
+                    {detailsFor === r.code ? 'Hide link details' : 'Link details'}
+                  </button>
                 </div>
               )}
+              {detailsFor === r.code && <ResellerLinkDetails code={r.code} />}
               {r.openOrders?.length > 0 && (
                 <div className="border-t border-line pt-2 text-xs">
                   <p className="font-semibold text-ink">Not delivered yet</p>

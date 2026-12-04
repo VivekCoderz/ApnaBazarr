@@ -8,7 +8,8 @@ const Product = require('../models/Product');
 const auth = require('../middlewares/auth');
 const { limiters } = require('../middlewares/security');
 
-const TYPES = ['page', 'product', 'add_to_cart', 'checkout', 'order'];
+const TYPES = ['page', 'product', 'add_to_cart', 'checkout', 'order', 'share'];
+const CHANNELS = ['whatsapp', 'copy', 'facebook', 'other'];
 const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|curl|wget|python|axios|node-fetch/i;
 const ID = /^[a-z0-9]{8,40}$/i;
 const clean = (v, n) => (typeof v === 'string' ? v.replace(/[^\w\-/.?=& ]/g, '').slice(0, n) : '');
@@ -34,7 +35,8 @@ router.post('/event', limiters.analytics, async (req, res) => {
       newVisitor: b.newVisitor === true,
       pincode: /^\d{6}$/.test(String(b.pincode || '')) ? String(b.pincode) : '',
       orderId: b.type === 'order' ? clean(b.orderId, 30) : '',
-      ref: /^[A-Z0-9]{3,20}$/.test(String(b.ref || '').toUpperCase()) ? String(b.ref).toUpperCase() : ''
+      ref: /^[A-Z0-9]{3,20}$/.test(String(b.ref || '').toUpperCase()) ? String(b.ref).toUpperCase() : '',
+      channel: b.type === 'share' && CHANNELS.includes(b.channel) ? b.channel : ''
     });
     res.status(204).end();
   } catch (err) {
@@ -55,7 +57,7 @@ router.get('/summary', auth, adminOnly, async (req, res) => {
     // From the start of the first day (IST)
     const startIst = new Date(dayKey(new Date(now.getTime() - (days - 1) * 864e5)) + 'T00:00:00+05:30');
     // Bounded: a flood of fake events can't exhaust the server's memory
-    const rows = await Visit.find({ at: { $gte: startIst } }).sort({ at: -1 }).limit(150000).select('vid sid type path productId source device newVisitor pincode orderId at').lean();
+    const rows = await Visit.find({ at: { $gte: startIst }, type: { $ne: 'share' } }).sort({ at: -1 }).limit(150000).select('vid sid type path productId source device newVisitor pincode orderId at').lean();
 
     const uniq = (arr) => new Set(arr).size;
     const visitors = uniq(rows.map(r => r.vid));
@@ -182,6 +184,70 @@ router.get('/visitor/:vid', auth, adminOnly, async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Could not load this visitor.' });
+  }
+});
+
+// One reseller's link activity (last 180 days): what they shared, and what each person who
+// came through their link did. People stay anonymous (random browser id, short form only).
+// Browsers that tapped Share themselves are the reseller, so they never count as clicks.
+router.get('/reseller/:code', auth, adminOnly, async (req, res) => {
+  try {
+    const code = String(req.params.code || '').toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) return res.status(404).json({ success: false, message: 'Reseller not found.' });
+    const rows = await Visit.find({ ref: code }).sort({ at: 1 }).limit(20000)
+      .select('vid sid type path productId device pincode orderId channel at').lean();
+
+    const ids = [...new Set(rows.map(r => r.productId).filter(id => mongoose.isValidObjectId(id)))];
+    const names = ids.length ? await Product.find({ _id: { $in: ids } }).select('name').lean() : [];
+    const nameOf = Object.fromEntries(names.map(n => [String(n._id), n.name]));
+    const productName = (id) => (id ? (nameOf[id] || 'Removed product') : '');
+
+    const sharerVids = new Set(rows.filter(r => r.type === 'share').map(r => r.vid));
+    const shares = {};
+    const people = {};
+    for (const r of rows) {
+      if (r.type === 'share') {
+        const key = r.productId || 'store';
+        const s = shares[key] || (shares[key] = { product: r.productId ? productName(r.productId) : 'Whole store', total: 0, whatsapp: 0, copy: 0, other: 0, first: r.at, last: r.at });
+        s.total++;
+        s[r.channel === 'whatsapp' || r.channel === 'copy' ? r.channel : 'other']++;
+        s.last = r.at;
+        continue;
+      }
+      if (sharerVids.has(r.vid)) continue; // the reseller opening their own link
+      const p = people[r.vid] || (people[r.vid] = {
+        id: r.vid.slice(0, 6), firstSeen: r.at, lastSeen: r.at, device: r.device, pincode: '',
+        landing: r.productId ? productName(r.productId) : (r.path || '/'), visits: new Set(),
+        products: [], addedToCart: false, checkout: false, orders: [], steps: []
+      });
+      p.lastSeen = r.at;
+      p.visits.add(r.sid);
+      if (r.pincode) p.pincode = r.pincode;
+      if (r.type === 'product' && r.productId && !p.products.includes(productName(r.productId))) p.products.push(productName(r.productId));
+      if (r.type === 'add_to_cart') p.addedToCart = true;
+      if (r.type === 'checkout') p.checkout = true;
+      if (r.type === 'order' && r.orderId && !p.orders.includes(r.orderId)) p.orders.push(r.orderId);
+      if (p.steps.length < 40) p.steps.push({ at: r.at, type: r.type, path: r.path, product: productName(r.productId) });
+    }
+
+    const list = Object.values(people).map(p => ({ ...p, visits: p.visits.size })).sort((a, b) => b.lastSeen - a.lastSeen);
+    const shareList = Object.values(shares).sort((a, b) => b.total - a.total);
+    res.json({
+      success: true,
+      code,
+      totals: {
+        shares: shareList.reduce((n, s) => n + s.total, 0),
+        people: list.length,
+        addedToCart: list.filter(p => p.addedToCart).length,
+        checkouts: list.filter(p => p.checkout).length,
+        orders: list.reduce((n, p) => n + p.orders.length, 0)
+      },
+      shares: shareList,
+      people: list
+    });
+  } catch (err) {
+    console.error('Reseller link activity error:', err.message);
+    res.status(500).json({ success: false, message: 'Could not load this reseller\'s link activity.' });
   }
 });
 

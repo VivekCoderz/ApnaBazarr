@@ -122,10 +122,17 @@ module.exports.adminListResellers = async (req, res) => {
     const productIds = [...new Set(rows.map(x => x._id.productId).filter(id => mongoose.isValidObjectId(id)))];
     const names = productIds.length ? await Product.find({ _id: { $in: productIds } }).select('name').lean() : [];
     const nameOf = Object.fromEntries(names.map(p => [String(p._id), p.name]));
+    // Browsers that tapped Share are the reseller themself: their own clicks are not counted
+    const sharers = {};
+    rows.filter(x => x._id.type === 'share').forEach(x => { (sharers[x._id.ref] || (sharers[x._id.ref] = new Set())); x.vids.forEach(v => sharers[x._id.ref].add(v)); });
     const linkStats = {};
     for (const x of rows) {
-      const s = linkStats[x._id.ref] || (linkStats[x._id.ref] = { people: new Set(), productViews: {}, addToCart: 0, checkouts: 0, lastClick: null });
-      x.vids.forEach(v => s.people.add(v));
+      const s = linkStats[x._id.ref] || (linkStats[x._id.ref] = { people: new Set(), productViews: {}, addToCart: 0, checkouts: 0, shares: 0, lastClick: null });
+      if (x._id.type === 'share') { s.shares += x.n; continue; }
+      const own = sharers[x._id.ref] || new Set();
+      const outsiders = x.vids.filter(v => !own.has(v));
+      if (!outsiders.length) continue;
+      outsiders.forEach(v => s.people.add(v));
       if (!s.lastClick || x.last > s.lastClick) s.lastClick = x.last;
       if (x._id.type === 'product' && x._id.productId) {
         const name = nameOf[x._id.productId] || 'Removed product';
@@ -164,6 +171,7 @@ module.exports.adminListResellers = async (req, res) => {
           lastClick: ls ? ls.lastClick : null,
           addToCart: ls ? ls.addToCart : 0,
           checkouts: ls ? ls.checkouts : 0,
+          shares: ls ? ls.shares : 0,
           products: ls ? Object.entries(ls.productViews).sort((a, b) => b[1] - a[1]).map(([name, views]) => ({ name, views })) : []
         },
         stats: { orders: own.length, referred: referred.length, earned, paid, pending: earned - paid }

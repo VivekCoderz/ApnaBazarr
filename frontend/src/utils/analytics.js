@@ -56,7 +56,9 @@ export function track(type, data = {}) {
       pincode: (() => { try { return getSavedPincode() || ''; } catch { return ''; } })(),
       orderId: data.orderId ? String(data.orderId) : '',
       // Reseller code from a ?ref= link (kept 30 days): shows the admin what each reseller's link brings
-      ref: getReferral()
+      ref: data.ref || getReferral(),
+      // On a 'share' event: whatsapp or copy
+      channel: data.channel || ''
     });
     fetch(`${BASE_URL}/analytics/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
   } catch {
