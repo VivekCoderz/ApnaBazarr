@@ -36,6 +36,14 @@ module.exports.resolveResellerForOrder = async (resellerCode, buyerEmail, items,
   };
 };
 
+module.exports.publicCommission = async (req, res) => {
+  try {
+    res.json({ success: true, percent: await getCommissionPercent() });
+  } catch {
+    res.json({ success: true, percent: 10 });
+  }
+};
+
 module.exports.join = async (req, res) => {
   try {
     if (req.user.role === 'admin') {
