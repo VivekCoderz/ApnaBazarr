@@ -30,17 +30,38 @@ async function api(path, method = 'GET', body) {
   return data;
 }
 
-// Current GPS position as a promise (high accuracy, 20 s timeout)
-function getPosition() {
+// Current GPS position as a promise. A phone's FIRST fix is usually a rough WiFi/cell-tower
+// guess (hundreds of metres to km off); real GPS arrives a few seconds later. So we watch
+// for up to 25 s, keep the most accurate fresh reading, and stop early once it is within 20 m.
+// onProgress(accuracyMetres) lets the button show how good the reading is so far.
+const GOOD_ENOUGH_M = 20, MAX_WAIT_MS = 25000;
+function getPosition(onProgress) {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('This browser cannot read location.'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), accuracy: Math.round(p.coords.accuracy), at: new Date().toISOString() }),
-      (e) => reject(new Error(e.code === 1
-        ? 'Location permission was denied. Allow location for this site in the browser settings.'
-        : 'Could not get the location. Turn on GPS and try again in the open.')),
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    const started = Date.now();
+    let best = null, done = false, watchId = null, timer = null;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      clearTimeout(timer);
+      if (!best) return reject(new Error('Could not get the location. Turn on GPS and try again in the open.'));
+      resolve({ lat: +best.latitude.toFixed(6), lng: +best.longitude.toFixed(6), accuracy: Math.round(best.accuracy), at: new Date().toISOString() });
+    };
+    watchId = navigator.geolocation.watchPosition(
+      (p) => {
+        if (p.timestamp && p.timestamp < started - 1000) return; // old cached fix from before the tap
+        if (!best || p.coords.accuracy < best.accuracy) best = p.coords;
+        onProgress?.(Math.round(best.accuracy));
+        if (best.accuracy <= GOOD_ENOUGH_M) finish();
+      },
+      (e) => {
+        if (e.code === 1) { done = true; navigator.geolocation.clearWatch(watchId); clearTimeout(timer); reject(new Error('Location permission was denied. Allow location for this site in the browser settings.')); }
+        // other errors (timeout / temporarily unavailable): keep waiting until MAX_WAIT_MS
+      },
+      { enableHighAccuracy: true, timeout: MAX_WAIT_MS, maximumAge: 0 }
     );
+    timer = setTimeout(finish, MAX_WAIT_MS);
   });
 }
 
@@ -97,14 +118,16 @@ function ShopForm({ shop, who, onSaved, onDeleted, onClose }) {
   const [f, setF] = useState({ name: '', area: '', contact: '', phone: '', mapUrl: '', notes: '', location: null, ...shop });
   const [busy, setBusy] = useState(false);
   const [locBusy, setLocBusy] = useState(false);
+  const [locAcc, setLocAcc] = useState(null); // accuracy (m) of the best reading so far, while waiting
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
+  // Keep the old pin until a new one arrives, so a failed retry does not wipe a saved location
   const takeLocation = async () => {
-    setErr(''); setLocBusy(true);
-    try { setF(prev => ({ ...prev, location: null })); const loc = await getPosition(); setF(prev => ({ ...prev, location: loc })); }
+    setErr(''); setLocBusy(true); setLocAcc(null);
+    try { const loc = await getPosition(setLocAcc); setF(prev => ({ ...prev, location: loc })); }
     catch (e) { setErr(e.message); }
-    finally { setLocBusy(false); }
+    finally { setLocBusy(false); setLocAcc(null); }
   };
   const save = async () => {
     if (!f.name.trim()) return setErr('Enter the shop name.');
@@ -126,15 +149,19 @@ function ShopForm({ shop, who, onSaved, onDeleted, onClose }) {
       <div className="grid gap-3">
         <div className="rounded-lg border border-line bg-slate-50 p-3">
           <button type="button" className={`${btn.cta} w-full`} onClick={takeLocation} disabled={locBusy}>
-            <Crosshair className="h-4 w-4" /> {locBusy ? 'Getting location…' : hasLoc(f) ? 'Update location (I am at the shop)' : 'Save my current location'}
+            <Crosshair className="h-4 w-4" /> {locBusy
+              ? (locAcc ? `Getting exact GPS… ±${locAcc} m` : 'Getting exact GPS…')
+              : hasLoc(f) ? 'Update location (I am at the shop)' : 'Save my current location'}
           </button>
-          {hasLoc(f) ? (
+          {locBusy && <p className={hint}>Stay still for a few seconds. It stops by itself once the reading is accurate (up to 25 s).</p>}
+          {!locBusy && hasLoc(f) ? (
             <p className="mt-2 text-xs text-slate-600">
               Saved: <span className="tabular-nums">{f.location.lat}, {f.location.lng}</span>
               {f.location.accuracy ? ` · accurate to about ${f.location.accuracy} m` : ''}
-              {f.location.accuracy > 100 && <span className="block text-amber-700">Accuracy is low. Step outside, wait a few seconds and update again.</span>}
+              {' · '}<a href={pinUrl(f)} target="_blank" rel="noreferrer" className="font-semibold text-brand-navy underline">Check on map</a>
+              {f.location.accuracy > 50 && <span className="block text-amber-700">Accuracy is low. Turn on GPS / “Precise location”, step outside the shop and tap Update again.</span>}
             </p>
-          ) : <p className={hint}>Stand at the shop and tap once. The GPS point is saved with the shop.</p>}
+          ) : !locBusy && <p className={hint}>Stand at the shop and tap once. The GPS point is saved with the shop.</p>}
         </div>
         <Field id="s-name" title="Shop name"><input id="s-name" className={input} value={f.name} onChange={set('name')} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">

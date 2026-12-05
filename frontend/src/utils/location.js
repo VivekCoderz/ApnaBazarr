@@ -101,7 +101,9 @@ export function pincodeFromCurrentLocation() {
           ? 'Location permission was denied. Please type your pincode.'
           : "We couldn't get your location. Please type your pincode."));
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+      // High accuracy + at most 1 min old: a low-accuracy or 10-min-old cached fix could be
+      // a km or more off (another area's pincode, or where the phone was earlier)
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   });
 }
