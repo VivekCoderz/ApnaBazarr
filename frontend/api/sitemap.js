@@ -19,14 +19,16 @@ const STATIC_PAGES = [
 
 const xmlEscape = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
+// The CDN-cached catalogue (api/catalog.js) answers instantly; the backend is the fallback
 async function fetchProducts() {
-  try {
-    const res = await fetch(`${BACKEND_URL}/products`, { signal: AbortSignal.timeout(8000) });
-    const json = await res.json();
-    return json.success && Array.isArray(json.data) ? json.data : [];
-  } catch {
-    return []; // backend asleep: still serve the static pages
+  for (const url of [`${SITE}/api/catalog`, `${BACKEND_URL}/products`]) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length) return json.data;
+    } catch { /* try the next source */ }
   }
+  return []; // both unreachable: still serve the static pages
 }
 
 export default async function handler(req, res) {
@@ -56,7 +58,8 @@ export default async function handler(req, res) {
   </url>`).join('\n');
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  // A sitemap without products (catalogue unreachable) is cached for a minute only
+  res.setHeader('Cache-Control', products.length ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'public, s-maxage=60');
   res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${body}
