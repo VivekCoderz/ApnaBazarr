@@ -882,7 +882,7 @@ function AppContent() {
         {toastMessage && (
           <div
             key={toastId}
-            className="toast-in fixed top-4 left-1/2 z-[60] flex max-w-[92vw] items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-2xl"
+            className="toast-in fixed top-4 left-1/2 z-[60] flex w-max max-w-[92vw] items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-2xl"
             style={{ transform: 'translateX(-50%)' }}
           >
             <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />

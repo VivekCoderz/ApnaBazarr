@@ -47,3 +47,11 @@ export function cloudinaryImage(url, width, extra = 'c_limit') {
   if (/\/upload\/[^/]*(w_|f_auto|q_auto)/.test(url)) return url; // already transformed
   return url.replace('/upload/', `/upload/f_auto,q_auto,${extra},w_${width}/`);
 }
+
+// True when a colour name/code can be painted as a swatch ("navy", "#1e3a8a"). Product
+// colours like "Plain Brown + Plain Navy" are not CSS colours and need a text chip.
+export const isCssColor = (value) => {
+  const v = String(value || '').trim();
+  if (!v) return false;
+  try { return typeof CSS !== 'undefined' && CSS.supports('color', v); } catch { return false; }
+};

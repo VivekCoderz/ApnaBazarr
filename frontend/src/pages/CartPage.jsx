@@ -42,12 +42,12 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, pr
   const belowMinimum = !shippingLoading && total < MIN_ORDER;
 
   return (
-    <div className="py-6 sm:py-10 bg-slate-50 min-h-screen">
+    <div className={`py-6 sm:py-10 bg-slate-50 min-h-screen ${cartItems.length > 0 ? 'max-lg:pb-28' : ''}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
 
         {/* Header */}
         <div className="flex items-center justify-between gap-3 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
-          <h1 className="text-2xl sm:text-3xl font-bold text-brand-navy tracking-tight">Your Cart</h1>
+          <h1 className="text-xl sm:text-3xl font-bold text-brand-navy tracking-tight whitespace-nowrap">Your Cart</h1>
           <Link to="/shop" className="text-sm font-semibold text-brand-navy flex items-center gap-1 hover:underline shrink-0">
             <ArrowLeft className="w-4 h-4" />
             <span>Continue shopping</span>
@@ -246,6 +246,30 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, pr
         )}
 
       </div>
+
+      {/* Phones: Total + Checkout always in reach. The summary card sits below the items
+          and suggestions, a long scroll away on a small screen. */}
+      {cartItems.length > 0 && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+          <div className="mx-auto flex max-w-7xl items-center gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-slate-500">Total{!shippingLoading && shipping === 0 ? ' · Free delivery' : ''}</p>
+              <p className="font-heading text-lg font-bold leading-tight text-brand-cta">{formatPrice(shippingLoading ? subtotal : total)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/checkout')}
+              disabled={belowMinimum || shippingLoading}
+              className={`ml-auto flex min-h-12 max-w-[220px] flex-1 items-center justify-center gap-2 rounded-lg px-4 text-base font-semibold text-white ${
+                belowMinimum || shippingLoading ? 'cursor-not-allowed bg-slate-300 opacity-60' : 'bg-brand-cta hover:bg-brand-cta-hover'
+              }`}
+            >
+              <span>Checkout</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

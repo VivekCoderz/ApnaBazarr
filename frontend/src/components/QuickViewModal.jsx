@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Star, ShoppingBag, Shield, Truck, Check } from 'lucide-react';
 import HeartIcon from './ui/HeartIcon';
-import { formatPrice, displayName, cloudinaryImage } from '../utils/format';
+import { formatPrice, displayName, cloudinaryImage, isCssColor } from '../utils/format';
 
 // Hooks live in the inner component (keyed by product) so the early return never
 // changes the hook order and each product starts with its own size/colour choice
@@ -118,8 +118,20 @@ function QuickViewContent({ product, onClose, onAddToCart, onToggleWishlist, isW
               {hasColors && (
                 <div className="space-y-1">
                   <span className="text-xs font-bold text-slate-700">Color:</span>
-                  <div className="flex items-center space-x-2">
-                    {product.colors.map((color, idx) => (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {product.colors.map((color, idx) => (!isCssColor(color) ? (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-pressed={selectedColor === color}
+                        onClick={() => setSelectedColor(color)}
+                        className={`px-3 py-1 text-xs font-bold rounded-md border transition-all ${
+                          selectedColor === color ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300'
+                        }`}
+                      >
+                        {color}
+                      </button>
+                    ) : (
                       <button
                         key={idx}
                         type="button"
@@ -132,7 +144,7 @@ function QuickViewContent({ product, onClose, onAddToCart, onToggleWishlist, isW
                         }`}
                         style={{ backgroundColor: color }}
                       />
-                    ))}
+                    )))}
                   </div>
                 </div>
               )}

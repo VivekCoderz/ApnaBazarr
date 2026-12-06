@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard';
 import { whatsappShareUrl } from '../utils/referral';
 import { useShippingQuote } from '../utils/shipping';
 import { usePincode } from '../utils/location';
-import { formatPrice, displayName, cloudinaryImage, unavailableLabel } from '../utils/format';
+import { formatPrice, displayName, cloudinaryImage, unavailableLabel, isCssColor } from '../utils/format';
 import { FREE_DELIVERY_ABOVE, DELIVERY_CHARGE, hasFreeDeliveryTag, isPanipatPincode, PANIPAT_FREE_DELIVERY_LINE, COD_MAX_AMOUNT, RETURN_POLICY_LINE, whatsappUrl, categoryLabel, SITE_URL } from '../config/store';
 import WhatsAppIcon from '../components/ui/WhatsAppIcon';
 import Button from '../components/ui/Button';
@@ -671,6 +671,23 @@ export default function ProductDetailPage({
                     const isHex = color.startsWith('#');
                     const normalizedColor = isHex ? color : color.toLowerCase();
                     const isSelected = selectedColor.toLowerCase() === color.toLowerCase();
+                    // Names like "Plain Brown + Plain Navy" are not CSS colours and drew as
+                    // empty white circles: show them as a labelled chip instead
+                    if (!isCssColor(normalizedColor)) {
+                      return (
+                        <button
+                          key={color}
+                          type="button"
+                          onClick={() => setSelectedColor(color)}
+                          aria-pressed={isSelected}
+                          className={`min-h-10 max-w-full rounded-lg border-2 px-3 py-1.5 text-left text-sm font-medium leading-snug transition-colors ${
+                            isSelected ? 'border-brand-navy bg-brand-navy/5 text-ink' : 'border-slate-200 text-slate-700 hover:border-slate-400'
+                          }`}
+                        >
+                          {color}
+                        </button>
+                      );
+                    }
                     return (
                       <button
                         key={color}
