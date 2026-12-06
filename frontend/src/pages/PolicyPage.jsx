@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Shield, FileText, Truck, RefreshCw, Mail, Phone, MapPin, CheckCircle, Send } from 'lucide-react';
 import { useSeo } from '../utils/seo';
 
@@ -118,11 +118,11 @@ export default function PolicyPage({ type }) {
               <div className="space-y-4 pt-2">
                 <div className="flex items-center space-x-3 text-xs sm:text-sm font-semibold text-slate-700">
                   <Phone className="w-5 h-5 text-brand-navy" />
-                  <a href="tel:+919306810726" className="hover:underline">+91 93068 10726</a>
+                  <a href="tel:+919306810726" className="inline-flex min-h-10 items-center hover:underline">+91 93068 10726</a>
                 </div>
                 <div className="flex items-center space-x-3 text-xs sm:text-sm font-semibold text-slate-700">
                   <Mail className="w-5 h-5 text-brand-navy" />
-                  <a href="mailto:dhagaro.in@gmail.com" className="hover:underline">dhagaro.in@gmail.com</a>
+                  <a href="mailto:dhagaro.in@gmail.com" className="inline-flex min-h-10 items-center hover:underline">dhagaro.in@gmail.com</a>
                 </div>
                 <div className="flex items-center space-x-3 text-xs sm:text-sm font-semibold text-slate-700">
                   <MapPin className="w-5 h-5 text-brand-navy" />

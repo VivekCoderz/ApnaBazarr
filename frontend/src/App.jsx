@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { SELLER_MARKETPLACE_ENABLED } from './config/store';
 
@@ -39,6 +39,7 @@ const TracePage = lazy(() => import('./pages/TracePage'));
 const RecyclePage = lazy(() => import('./pages/RecyclePage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const AdminResellersPage = lazy(() => import('./pages/AdminResellersPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Shown while a page chunk downloads (usually a fraction of a second)
 function PageFallback() {
@@ -58,6 +59,16 @@ import { Check, ShieldCheck } from 'lucide-react';
 import { applySeo } from './utils/seo';
 
 const NOINDEX_PATHS = ['/admin', '/seller', '/register-seller', '/cart', '/checkout', '/profile', '/orders', '/settings', '/wishlist', '/feedback'];
+// Browser-tab titles for pages without their own SEO, so tabs and history are readable
+const PAGE_TITLES = {
+  '/cart': 'Your Cart | Dhagaro',
+  '/checkout': 'Checkout | Dhagaro',
+  '/orders': 'My Orders | Dhagaro',
+  '/profile': 'My Profile | Dhagaro',
+  '/settings': 'Settings | Dhagaro',
+  '/feedback': 'Feedback | Dhagaro',
+  '/admin': 'Admin | Dhagaro'
+};
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const getCookie = (name) => {
@@ -185,7 +196,7 @@ function AppContent() {
   // Default title/description/canonical for every page; pages with their own SEO
   // (useSeo) override it, since layout effects run before the pages' effects
   useLayoutEffect(() => {
-    applySeo({ path: pathname, noindex: NOINDEX_PATHS.some(p => pathname.startsWith(p)) });
+    applySeo({ path: pathname, title: PAGE_TITLES[pathname], noindex: NOINDEX_PATHS.some(p => pathname.startsWith(p)) });
   }, [pathname]);
 
   // New page: start at the top. Back/forward: return to where the visitor was
@@ -814,7 +825,7 @@ function AppContent() {
     }
   };
 
-  const handleAdminLogin = (adminData) => {
+  const handleAdminLogin = () => {
     setIsAdminAuthenticated(true);
     showToast("Admin session authenticated!");
   };
@@ -1108,15 +1119,7 @@ function AppContent() {
           {/* Unknown URLs (old links, typos) */}
           <Route
             path="*"
-            element={
-              <div className="py-20 px-4 bg-slate-50 min-h-[60vh] text-center space-y-4">
-                <h1 className="text-2xl font-bold text-brand-navy">Page not found</h1>
-                <p className="text-base text-slate-600">This link is broken or the page has moved.</p>
-                <Link to="/shop" className="inline-flex min-h-11 items-center px-6 bg-brand-cta hover:bg-brand-cta-hover text-white text-sm font-semibold rounded-lg">
-                  Browse the shop
-                </Link>
-              </div>
-            }
+            element={<NotFoundPage />}
           />
         </Routes>
         </Suspense>

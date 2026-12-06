@@ -23,6 +23,41 @@ function cartSuggestions(products, cartItems) {
     .map(({ p }) => p);
 }
 
+// Small product rows with a one-tap Add button: "Complete the set" in a full cart,
+// "Popular right now" in an empty one
+function SuggestionList({ title, subtitle, items, onAddToCart }) {
+  return (
+    <section aria-label={title} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+      <h2 className="text-base font-bold text-brand-navy">{title}</h2>
+      <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+      <ul className={`mt-3 grid grid-cols-1 gap-3 ${items.length > 1 ? 'sm:grid-cols-2' : 'sm:max-w-md'}`}>
+        {items.map(p => (
+          <li key={p.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5">
+            <Link to={`/product/${p.id}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+              <img src={cloudinaryImage(p.image, 128)} alt="" width="56" height="56" loading="lazy" className="w-14 h-14 object-cover rounded-lg bg-slate-50" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <Link to={`/product/${p.id}`} className="block text-sm font-semibold text-slate-900 line-clamp-2 leading-snug hover:underline">
+                {displayName(p.name)}
+              </Link>
+              <p className="text-xs text-slate-500 truncate">{categoryLabel(p.category)}</p>
+              <p className="text-sm font-bold text-slate-900">{formatPrice(p.price)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onAddToCart(p, 1)}
+              aria-label={`Add ${displayName(p.name)} to cart`}
+              className="shrink-0 inline-flex min-h-10 items-center gap-1 rounded-lg border border-brand-navy px-3 text-sm font-semibold text-brand-navy hover:bg-brand-cream motion-safe:active:scale-95 transition-transform"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" /> Add
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, products = [], onAddToCart }) {
   const navigate = useNavigate();
   const suggestions = onAddToCart ? cartSuggestions(products, cartItems) : [];
@@ -48,22 +83,28 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, pr
         {/* Header */}
         <div className="flex items-center justify-between gap-3 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
           <h1 className="text-xl sm:text-3xl font-bold text-brand-navy tracking-tight whitespace-nowrap">Your Cart</h1>
-          <Link to="/shop" className="text-sm font-semibold text-brand-navy flex items-center gap-1 hover:underline shrink-0">
+          <Link to="/shop" className="min-h-10 text-sm font-semibold text-brand-navy flex items-center gap-1 hover:underline shrink-0">
             <ArrowLeft className="w-4 h-4" />
             <span>Continue shopping</span>
           </Link>
         </div>
 
         {cartItems.length === 0 ? (
+          <>
           <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-4">
             <div className="p-4 bg-slate-100 text-slate-400 rounded-full w-16 h-16 flex items-center justify-center mx-auto">
               <ShoppingBag className="w-8 h-8 stroke-[1.5]" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-800">Your cart is empty.</h3>
+            <h2 className="text-lg font-semibold text-slate-800">Your cart is empty</h2>
+            <p className="text-sm text-slate-500">Bath mats from Panipat, cash on delivery and 7-day easy returns.</p>
             <Link to="/shop" className="inline-flex min-h-11 items-center px-6 bg-brand-cta hover:bg-brand-cta-hover text-white text-sm font-semibold rounded-lg">
               Start shopping
             </Link>
           </div>
+          {suggestions.length > 0 && (
+            <SuggestionList title="Popular right now" subtitle="In stock, ships from Panipat in 2 days" items={suggestions} onAddToCart={onAddToCart} />
+          )}
+          </>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
@@ -148,34 +189,7 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, pr
 
               {/* Complete the set: hidden when nothing orderable is left to suggest */}
               {suggestions.length > 0 && (
-                <section aria-labelledby="cart-suggestions" className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                  <h2 id="cart-suggestions" className="text-base font-bold text-brand-navy">Complete the set</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Frequently bought together</p>
-                  <ul className={`mt-3 grid grid-cols-1 gap-3 ${suggestions.length > 1 ? 'sm:grid-cols-2' : 'sm:max-w-md'}`}>
-                    {suggestions.map(p => (
-                      <li key={p.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5">
-                        <Link to={`/product/${p.id}`} className="shrink-0">
-                          <img src={cloudinaryImage(p.image, 128)} alt="" width="56" height="56" loading="lazy" className="w-14 h-14 object-cover rounded-lg bg-slate-50" />
-                        </Link>
-                        <div className="min-w-0 flex-1">
-                          <Link to={`/product/${p.id}`} className="block text-sm font-semibold text-slate-900 line-clamp-2 leading-snug hover:underline">
-                            {displayName(p.name)}
-                          </Link>
-                          <p className="text-xs text-slate-500 truncate">{categoryLabel(p.category)}</p>
-                          <p className="text-sm font-bold text-slate-900">{formatPrice(p.price)}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onAddToCart(p, 1)}
-                          aria-label={`Add ${displayName(p.name)} to cart`}
-                          className="shrink-0 inline-flex min-h-10 items-center gap-1 rounded-lg border border-brand-navy px-3 text-sm font-semibold text-brand-navy hover:bg-brand-cream motion-safe:active:scale-95 transition-transform"
-                        >
-                          <Plus className="w-4 h-4" aria-hidden="true" /> Add
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                <SuggestionList title="Complete the set" subtitle="Frequently bought together" items={suggestions} onAddToCart={onAddToCart} />
               )}
             </div>
 

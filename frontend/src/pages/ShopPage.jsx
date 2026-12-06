@@ -156,7 +156,7 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
           ) : (
             <>
               <h1 className="text-[28px] font-semibold leading-tight text-brand-navy sm:text-3xl">{title}</h1>
-              <p className="mt-1 text-base text-slate-600">
+              <p className="mt-1 min-h-12 text-base text-slate-600 sm:min-h-0">
                 {loading && products.length === 0
                   ? 'Loading products…'
                   : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} · straight from Panipat · cash on delivery`}

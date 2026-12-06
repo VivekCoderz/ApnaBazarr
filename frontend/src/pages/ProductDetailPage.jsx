@@ -1128,7 +1128,7 @@ export default function ProductDetailPage({
           <div className="min-w-0 flex-1">
             <p className="text-xl font-semibold leading-none text-brand-cta">{formatPrice(product.price)}</p>
             <p className="mt-1 truncate text-xs text-slate-600">
-              {product.sizes?.length ? `Size ${selectedSize} · ` : ''}Cash on Delivery
+              {product.sizes?.length ? `Size ${selectedSize} · ` : ''}COD available
             </p>
           </div>
           <a

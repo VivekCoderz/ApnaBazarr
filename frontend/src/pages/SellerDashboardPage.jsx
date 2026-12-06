@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Store, Package, ShoppingBag, Plus, Trash2, CheckCircle, 
-  Tag, Upload, Loader2, DollarSign, MapPin, Phone, 
-  FileText, LogOut, ArrowRight, ArrowLeft, Eye, RefreshCw, X, AlertCircle, Menu, Settings, Image, Star, CreditCard, Landmark, LifeBuoy, AlertTriangle,
+  Tag, Upload, Loader2, DollarSign, Phone, 
+  LogOut, ArrowRight, ArrowLeft, X, Menu, Settings, Star, CreditCard, LifeBuoy, AlertTriangle,
   Search, Bell, HelpCircle, ChevronDown, TrendingUp
 } from 'lucide-react';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const getToken = () => '';
 const STANDARD_CATEGORIES = ["Clothing", "Footwear", "Accessories", "Electronics", "Home Decor", "Gifts & Hampers"];
 
 async function uploadToCloudinary(file, endpoint) {

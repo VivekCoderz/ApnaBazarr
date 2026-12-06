@@ -102,10 +102,10 @@ export default function PhotoBanners() {
           <ChevronRight className="h-5 w-5" />
         </button>
 
-        <div className="flex justify-center gap-1.5 py-3">
+        <div className="flex justify-center py-1.5">
           {BANNERS.map((b, i) => (
             <button key={b.id} type="button" onClick={() => userGo(i)} aria-label={`Show banner ${i + 1}`} aria-current={i === index}
-              className="flex h-6 items-center px-0.5 cursor-pointer">
+              className="flex h-9 min-w-6 items-center justify-center px-1.5 cursor-pointer">
               <span className={`block h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-brand-navy' : 'w-1.5 bg-slate-300'}`} />
             </button>
           ))}
