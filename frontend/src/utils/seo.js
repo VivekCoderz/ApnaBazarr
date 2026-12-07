@@ -3,7 +3,7 @@
 // Product pages also get these in the first HTML from api/product.js, for link previews.
 import { useEffect } from 'react';
 
-export const SITE_URL = 'https://dhagaro.vercel.app';
+export const SITE_URL = 'https://dhagaro.in';
 export const DEFAULT_TITLE = 'Dhagaro | Affordable Home Textiles from Panipat';
 export const DEFAULT_DESCRIPTION = 'Dhagaro brings affordable home textiles straight from Panipat to your home: bath mats, towels, bedsheets and cushion covers, checked by our team, with cash on delivery and 7-day easy returns.';
 

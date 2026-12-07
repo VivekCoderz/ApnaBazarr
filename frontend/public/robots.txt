@@ -12,4 +12,4 @@ Disallow: /wishlist
 Disallow: /feedback
 Disallow: /api/
 
-Sitemap: https://dhagaro.vercel.app/sitemap.xml
+Sitemap: https://dhagaro.in/sitemap.xml

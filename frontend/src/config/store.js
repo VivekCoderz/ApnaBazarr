@@ -59,7 +59,7 @@ export function normalizeIndianPhone(raw) {
 export const ONLINE_PAYMENT_DISCOUNT = 25;
 export const onlineDiscountFor = (orderTotal) => (Number(orderTotal) > ONLINE_PAYMENT_DISCOUNT ? ONLINE_PAYMENT_DISCOUNT : 0);
 
-export const SITE_URL = 'https://dhagaro.vercel.app';
+export const SITE_URL = 'https://dhagaro.in';
 
 export const SOCIAL_LINKS = [
   { name: 'Instagram', href: 'https://www.instagram.com/dhagaro.in/' },

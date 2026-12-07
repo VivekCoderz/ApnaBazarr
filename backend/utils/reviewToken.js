@@ -2,7 +2,7 @@
 // link came from us for this order + product, so the review can be marked Verified buyer.
 const crypto = require('crypto');
 
-const SITE_URL = 'https://dhagaro.vercel.app';
+const SITE_URL = 'https://dhagaro.in';
 
 function reviewToken(orderId, productId) {
   const secret = process.env.JWT_SECRET;

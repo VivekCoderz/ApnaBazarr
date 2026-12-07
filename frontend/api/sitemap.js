@@ -1,7 +1,7 @@
 // /sitemap.xml for Google: the public pages plus every product that is on sale or
 // marked "Coming soon" (hidden products are not returned by the API, so never listed).
 const BACKEND_URL = process.env.VITE_API_URL || 'https://dhagaro-api.onrender.com';
-const SITE = 'https://dhagaro.vercel.app';
+const SITE = 'https://dhagaro.in';
 
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', freq: 'daily' },

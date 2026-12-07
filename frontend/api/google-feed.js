@@ -1,5 +1,5 @@
 // Google Merchant Center product feed (RSS 2.0 + g: namespace), served at
-// https://dhagaro.vercel.app/feed.xml (vercel.json rewrites /feed.xml here).
+// https://dhagaro.in/feed.xml (vercel.json rewrites /feed.xml here).
 //
 // Only products a customer can order right now are listed. "Coming soon" and out-of-stock
 // products are left out instead of being sent as preorder/out_of_stock: Google requires an
@@ -8,7 +8,7 @@
 // They appear in the feed automatically once the admin puts them in stock.
 /* global process */
 const BACKEND_URL = process.env.VITE_API_URL || 'https://dhagaro-api.onrender.com';
-const SITE_URL = 'https://dhagaro.vercel.app';
+const SITE_URL = 'https://dhagaro.in';
 const BRAND = 'Dhagaro';
 
 // Same rule as the store (frontend/src/config/store.js, backend/utils/shipping.js)

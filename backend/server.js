@@ -37,7 +37,7 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginOpenerPolicy: false,
 }));
-const ALLOWED_ORIGINS = ['https://dhagaro.vercel.app', 'https://apnabazarr.vercel.app', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'];
+const ALLOWED_ORIGINS = ['https://dhagaro.in', 'https://www.dhagaro.in', 'https://dhagaro.vercel.app', 'https://apnabazarr.vercel.app', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'];
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 // CSRF guard: a browser always sends Origin on cross-site POST/PUT/DELETE. Refuse those
 // from any other website, so a page elsewhere can't act with a shopper's login cookie.

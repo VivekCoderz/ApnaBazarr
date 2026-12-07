@@ -55,7 +55,8 @@ export default async function handler(req, res) {
     ? `Only ₹${product.price} (MRP ₹${product.originalPrice}).`
     : `Only ₹${product.price}.`;
   const description = `${firstLine ? firstLine + ' ' : ''}${priceLine} Straight from Panipat, cash on delivery, 7-day easy returns.`.slice(0, 200);
-  const url = `${origin}/product/${product.id}`;
+  // Canonical address is always the main domain, whichever host served this page
+  const url = `https://dhagaro.in/product/${product.id}`;
   const image = previewImage(product.image);
   const heroImage = pageImage(product.images && product.images.length > 0 ? product.images[0] : product.image);
 

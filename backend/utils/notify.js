@@ -11,7 +11,7 @@ function notifyNewOrder(order) {
   const body = `${order.orderId} | Rs ${order.totalAmount} | ${order.paymentMethod}\n${items}`.slice(0, 900);
   return fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
     method: 'POST',
-    headers: { Title: 'New Dhagaro order', Tags: 'package', Priority: 'high', Click: 'https://dhagaro.vercel.app/admin' },
+    headers: { Title: 'New Dhagaro order', Tags: 'package', Priority: 'high', Click: 'https://dhagaro.in/admin' },
     body,
     signal: AbortSignal.timeout(3000)
   }).then(() => {}, () => { /* an alert failure must never affect the order */ });
