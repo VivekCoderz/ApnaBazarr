@@ -6,7 +6,7 @@ import { categoryLabel, onlineDiscountFor, hasFreeDeliveryTag, isPanipatPincode,
 import { usePincode } from '../utils/location';
 import FreeDeliveryProgress from '../components/FreeDeliveryProgress';
 
-const MIN_ORDER = 100;
+const MIN_ORDER = 99;
 const MAX_SUGGESTIONS = 3;
 
 // "Complete the set": up to 3 orderable products not already in the cart, other

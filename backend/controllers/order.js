@@ -4,6 +4,10 @@ const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
 
+// Smallest order (items + delivery) we accept; ₹99 so a single ₹99 item can be ordered
+// in Panipat, where delivery is free. Keep in step with MIN_ORDER in the cart/checkout pages.
+const MIN_ORDER = 99;
+
 const razorpayKeyId = process.env.RAZORPAY_KEY_ID;
 const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
 
@@ -236,8 +240,8 @@ module.exports.createOrder = async (req, res) => {
     const totalShipping = formattedItems.reduce((acc, item) => acc + item.shippingCharges, 0);
 
     // Minimum order is checked on the server-calculated total, never the browser's
-    if (totalItemCost + totalShipping < 100) {
-      return res.status(400).json({ success: false, message: 'Minimum order amount of ₹100 is required.' });
+    if (totalItemCost + totalShipping < MIN_ORDER) {
+      return res.status(400).json({ success: false, message: `Minimum order amount of ₹${MIN_ORDER} is required.` });
     }
 
     // PANIPAT30 / exchange credit: decided here from the address and order history, never sent by the browser
@@ -355,8 +359,8 @@ module.exports.createRazorpayOrder = async (req, res) => {
     }
     const itemCost = formattedItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
     const grossTotal = formattedItems.reduce((acc, item) => acc + item.price * item.quantity + item.shippingCharges, 0);
-    if (grossTotal < 100) {
-      return res.status(400).json({ success: false, message: 'Minimum order amount of ₹100 is required.' });
+    if (grossTotal < MIN_ORDER) {
+      return res.status(400).json({ success: false, message: `Minimum order amount of ₹${MIN_ORDER} is required.` });
     }
     const voucher = phone.length === 10
       ? await orderVoucher({ pincode: deliveryPincode, subtotal: itemCost, phone, email: await viewerEmail(req) })

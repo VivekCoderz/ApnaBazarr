@@ -18,7 +18,7 @@ import { COD_MAX_AMOUNT, whatsappUrl, onlineDiscountFor, hasFreeDeliveryTag, isP
 import FreeDeliveryProgress from '../components/FreeDeliveryProgress';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const MIN_ORDER = 100;
+const MIN_ORDER = 99;
 const GUEST_EMAIL = 'guest@apnabazarr.com';
 
 const MAX_SAVED_ADDRESSES = 5;

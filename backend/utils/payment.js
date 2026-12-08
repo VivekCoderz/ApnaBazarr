@@ -7,7 +7,7 @@ const ONLINE_PAYMENT_DISCOUNT = 25;
 
 // Discount for an online order whose total (items + shipping) is `orderTotal`.
 // Only when the total is above the discount, so the charge never drops to ₹0 or below
-// (in practice the ₹100 minimum order is checked first).
+// (in practice the ₹99 minimum order is checked first).
 function onlineDiscount(orderTotal) {
   return Number(orderTotal) > ONLINE_PAYMENT_DISCOUNT ? ONLINE_PAYMENT_DISCOUNT : 0;
 }
