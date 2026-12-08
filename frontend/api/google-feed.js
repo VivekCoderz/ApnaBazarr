@@ -29,7 +29,8 @@ const CATEGORY_MAP = {
   'Curtains': { google: 'Home & Garden > Decor > Window Treatments > Curtains & Drapes', type: 'Home > Curtains' },
   'Suit Sets': { google: 'Apparel & Accessories > Clothing > Outfit Sets', type: "Women > Suit Sets", apparel: true },
   'Co-ord Sets': { google: 'Apparel & Accessories > Clothing > Outfit Sets', type: 'Women > Co-ord Sets', apparel: true },
-  "Women's Wear": { google: 'Apparel & Accessories > Clothing', type: "Women > Women's Wear", apparel: true }
+  "Women's Wear": { google: 'Apparel & Accessories > Clothing', type: "Women > Women's Wear", apparel: true },
+  'Electronics': { google: 'Electronics > Electronics Accessories > Cables', type: 'Electronics > Cables & Accessories' }
 };
 
 const escapeXml = (text) =>

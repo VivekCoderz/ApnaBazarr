@@ -1,4 +1,4 @@
-import { Layers, BedDouble, Sofa, RectangleHorizontal, Shirt, ShoppingBag, Bath, PanelsTopLeft } from 'lucide-react';
+import { Layers, BedDouble, Sofa, RectangleHorizontal, Shirt, ShoppingBag, Bath, PanelsTopLeft, Cable } from 'lucide-react';
 
 // Simple monochrome line icon per category (used where there is no product photo yet)
 const ICONS = {
@@ -10,7 +10,8 @@ const ICONS = {
   Curtains: PanelsTopLeft,
   'Suit Sets': Shirt,
   'Co-ord Sets': Shirt,
-  "Women's Wear": Shirt
+  "Women's Wear": Shirt,
+  Electronics: Cable
 };
 
 export default function CategoryGlyph({ name, className = 'h-7 w-7' }) {

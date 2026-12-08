@@ -81,7 +81,9 @@ export const CATEGORIES = [
   { name: 'Curtains', label: 'Curtains' },
   { name: 'Suit Sets', label: 'Suit Sets' },
   { name: 'Co-ord Sets', label: 'Co-ord Sets' },
-  { name: "Women's Wear", label: "Women's Wear" }
+  { name: "Women's Wear", label: "Women's Wear" },
+  // Non-textile add-ons (charging cables etc.): shown only once a product is listed
+  { name: 'Electronics', label: 'Electronics' }
 ];
 
 export function categoryLabel(name) {
