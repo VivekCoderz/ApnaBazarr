@@ -81,6 +81,7 @@ mongoose.set('bufferTimeoutMS', 8000);
 mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 })
   .then(() => {
     console.log("✅ Database connected to Dhagaro MongoDB");
+    require('./utils/seedCables.js')();
   })
   .catch((err) => {
     console.warn("⚠️  MongoDB connection warning:", err.message);
