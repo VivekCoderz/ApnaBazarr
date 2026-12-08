@@ -33,6 +33,7 @@ const CABLES = [
     ...common,
     name: 'Type-C to Type-C Charging Cable, 1 Metre, White',
     price: 99,
+    originalPrice: 199,
     image: `${IMG}cable-typec-typec-white.jpg`,
     images: [`${IMG}cable-typec-typec-white.jpg`, `${IMG}cable-typec-typec-white-shop.jpg`, `${IMG}cables-features.jpg`],
     colors: ['White'],
@@ -53,6 +54,7 @@ const CABLES = [
     ...common,
     name: 'USB-A to Type-C Charging Cable, 1 Metre, Red',
     price: 119,
+    originalPrice: 249,
     image: `${IMG}cable-usba-typec-red.jpg`,
     images: [`${IMG}cable-usba-typec-red.jpg`, `${IMG}cable-usba-typec-red-shop.jpg`, `${IMG}cables-features.jpg`],
     colors: ['Red'],
@@ -71,9 +73,21 @@ const CABLES = [
   },
 ];
 
+// MRP shown struck through next to the offer price (added after the first listing)
+const MRP_MARKER = 'cables-mrp-2026-12';
+async function addMrp(migrations) {
+  if (await migrations.findOne({ _id: MRP_MARKER })) return;
+  for (const cable of CABLES) {
+    await Product.updateOne({ name: cable.name, $or: [{ originalPrice: null }, { originalPrice: { $lte: cable.price } }] }, { $set: { originalPrice: cable.originalPrice } });
+  }
+  await migrations.updateOne({ _id: MRP_MARKER }, { $setOnInsert: { at: new Date() } }, { upsert: true });
+  console.log('✅ Cable MRP added');
+}
+
 async function seedCables() {
   try {
     const migrations = mongoose.connection.collection('migrations');
+    await addMrp(migrations);
     if (await migrations.findOne({ _id: MARKER })) return;
     for (const cable of CABLES) {
       if (!(await Product.exists({ name: cable.name }))) await Product.create(cable);

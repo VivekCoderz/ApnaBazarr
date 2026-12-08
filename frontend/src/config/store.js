@@ -103,16 +103,26 @@ export function notifyMeUrl(label) {
   return whatsappUrl(`Hi Dhagaro, please notify me when ${label} are available.`);
 }
 
+// Two separate shops: home textiles (the main store) and electronics (cables etc.).
+// Their products never mix in one list; the shop page has a switch between them.
+export const ELECTRONICS = 'Electronics';
+export const STORES = [
+  { key: 'home', label: 'Home Textiles' },
+  { key: 'electronics', label: 'Electronics' }
+];
+export const storeOf = (product) => (product?.category === ELECTRONICS ? 'electronics' : 'home');
+export const storeHref = (key) => (key === 'electronics' ? '/shop?store=electronics' : '/shop');
+
 export const categoryHref = (name) => `/shop?category=${encodeURIComponent(name)}`;
 
 // Category tiles: live categories first, then the core ones that are "coming soon"
-export function categoryTiles(products = []) {
+export function categoryTiles(products = [], withCore = true) {
   const counts = {};
   products.forEach(p => {
     const cat = p.category?.trim();
     if (cat) counts[cat] = (counts[cat] || 0) + 1;
   });
-  const known = CATEGORIES.filter(c => counts[c.name] || CORE_CATEGORIES.includes(c.name));
+  const known = CATEGORIES.filter(c => counts[c.name] || (withCore && CORE_CATEGORIES.includes(c.name)));
   const others = Object.keys(counts)
     .filter(name => !CATEGORIES.some(c => c.name === name))
     .map(name => ({ name, label: name }));

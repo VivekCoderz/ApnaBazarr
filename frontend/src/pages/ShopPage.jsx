@@ -10,10 +10,11 @@ import Container from '../components/ui/Container';
 import SectionHeader from '../components/ui/SectionHeader';
 import Button from '../components/ui/Button';
 import CategoryGlyph from '../components/ui/CategoryGlyph';
-import { categoryLabel, categoryTiles, notifyMeUrl } from '../config/store';
+import { categoryLabel, categoryTiles, notifyMeUrl, ELECTRONICS, STORES, storeOf } from '../config/store';
 import { useSeo } from '../utils/seo';
+import { PRODUCT_GRID } from '../components/ProductSkeleton';
 
-const GRID_CLASS = 'grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4';
+const GRID_CLASS = PRODUCT_GRID;
 // Below this many results the page also shows categories + waitlist so it never looks empty
 const FEW_RESULTS = 4;
 const MIN_FULL_CATALOGUE = 8;
@@ -88,16 +89,35 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
   const [sortBy, setSortBy] = useState('featured');
 
   const sellerInfo = products.find(p => p.seller && String(p.seller.id) === String(sellerId))?.seller || null;
+  const q = searchQuery.toLowerCase();
+  const matchesQuery = (p) => !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)
+    || (p.tags || []).some(t => String(t).toLowerCase().includes(q));
+
+  // Which shop: home textiles (default) or electronics. A search that only finds
+  // electronics (e.g. "cable" typed in the header) opens the electronics shop.
+  const storeParam = searchParams.get('store');
+  const store = storeParam === 'electronics' || selectedCategory === ELECTRONICS ? 'electronics'
+    : storeParam === 'home' ? 'home'
+    : q && !products.some(p => storeOf(p) === 'home' && matchesQuery(p)) && products.some(p => storeOf(p) === 'electronics' && matchesQuery(p)) ? 'electronics'
+    : 'home';
+  const isElectronics = store === 'electronics';
+  const storeProducts = products.filter(p => storeOf(p) === store);
+  const otherStore = STORES.find(s => s.key !== store);
+  const otherMatches = q ? products.filter(p => storeOf(p) !== store && matchesQuery(p)).length : 0;
 
   useSeo({
     title: sellerInfo ? `${sellerInfo.shopName} | Dhagaro`
       : searchQuery ? `Search: ${searchQuery} | Dhagaro`
+      : isElectronics ? 'Charging Cables & Mobile Accessories | Dhagaro'
       : selectedCategory !== 'All' ? `${categoryLabel(selectedCategory)} Online from Panipat | Dhagaro`
       : 'Shop Bath Mats & Home Textiles Online | Dhagaro',
-    description: selectedCategory !== 'All'
+    description: isElectronics
+      ? 'Type-C and USB charging cables at low prices. Checked before dispatch, cash on delivery, free delivery in Panipat and 7-day easy returns.'
+      : selectedCategory !== 'All'
       ? `Shop ${categoryLabel(selectedCategory).toLowerCase()} straight from Panipat at factory prices. Cash on delivery, free delivery in Panipat and 7-day easy returns.`
       : 'Bath mats from ₹129 and more home textiles straight from Panipat. Cash on delivery, free delivery in Panipat and 7-day easy returns.',
-    path: selectedCategory !== 'All' && !searchQuery ? `/shop?category=${encodeURIComponent(selectedCategory)}` : '/shop',
+    path: isElectronics && !searchQuery ? '/shop?store=electronics'
+      : selectedCategory !== 'All' && !searchQuery ? `/shop?category=${encodeURIComponent(selectedCategory)}` : '/shop',
     noindex: Boolean(searchQuery || sellerInfo)
   });
 
@@ -108,14 +128,22 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
     setSearchParams(next);
   };
 
-  const baseProducts = sellerId ? products.filter(p => p.seller && String(p.seller.id) === String(sellerId)) : products;
-  const q = searchQuery.toLowerCase();
+  // Switch shop: keeps the search words, drops the other shop's category
+  const switchStore = (key) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('category');
+    next.delete('tag');
+    next.set('store', key);
+    setSearchParams(next);
+  };
+
+  const sellerProducts = sellerId ? products.filter(p => p.seller && String(p.seller.id) === String(sellerId)) : null;
+  const baseProducts = sellerProducts || storeProducts;
 
   const filtered = baseProducts.filter(p => {
-    const matchesQuery = !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
     const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
     const matchesTag = !tagFilter || (p.tags || []).some(t => String(t).toLowerCase() === tagFilter);
-    return matchesQuery && matchesCategory && matchesTag;
+    return matchesQuery(p) && matchesCategory && matchesTag;
   });
 
   if (sortBy === 'low-high') filtered.sort((a, b) => a.price - b.price);
@@ -126,14 +154,16 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
   // 'featured': items you can order now come before out-of-stock / coming-soon ones
   else filtered.sort((a, b) => Number(a.inStock === false || a.stock <= 0) - Number(b.inStock === false || b.stock <= 0));
 
-  const tiles = categoryTiles(products);
+  const tiles = categoryTiles(storeProducts, !isElectronics);
   const categoryIsEmpty = selectedCategory !== 'All' && !products.some(p => p.category === selectedCategory);
   const title = searchQuery
     ? `Results for “${searchQuery}”`
+    : isElectronics ? 'Electronics'
     : selectedCategory !== 'All' ? categoryLabel(selectedCategory)
     : tagFilter ? `${tagFilter.charAt(0).toUpperCase()}${tagFilter.slice(1)} collection`
-    : 'All products';
-  const showExtras = !loading && !sellerInfo && filtered.length < FEW_RESULTS;
+    : 'Home textiles';
+  const showExtras = !loading && !sellerInfo && !isElectronics && filtered.length < FEW_RESULTS;
+  const storeCount = (key) => products.filter(p => storeOf(p) === key).length;
 
   const chipCls = (active) =>
     `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border px-3.5 text-sm font-semibold transition-colors ${
@@ -155,15 +185,36 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
             <SellerHeader seller={sellerInfo} count={filtered.length} />
           ) : (
             <>
+              {/* Shop switch: home textiles | electronics (shown once electronics are listed) */}
+              {storeCount('electronics') > 0 && (
+                <div className="mb-4 inline-flex rounded-lg border border-line bg-white p-1" role="tablist" aria-label="Choose a shop">
+                  {STORES.map(s => {
+                    const active = s.key === store;
+                    return (
+                      <button
+                        key={s.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => !active && switchStore(s.key)}
+                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-4 text-sm font-semibold transition-colors ${active ? 'bg-brand-navy text-white' : 'text-ink hover:text-brand-navy'}`}
+                      >
+                        <CategoryGlyph name={s.key === 'electronics' ? ELECTRONICS : 'Bedsheet'} className="h-4 w-4" />
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <h1 className="text-[28px] font-semibold leading-tight text-brand-navy sm:text-3xl">{title}</h1>
               <p className="mt-1 min-h-12 text-base text-slate-600 sm:min-h-0">
                 {loading && products.length === 0
                   ? 'Loading products…'
-                  : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} · straight from Panipat · cash on delivery`}
+                  : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} · ${isElectronics ? 'checked before dispatch' : 'straight from Panipat'} · cash on delivery`}
               </p>
 
-              {/* Category chips */}
-              <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Categories">
+              {/* Category chips (electronics has just one category, so none there) */}
+              {!isElectronics && <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Categories">
                 <button type="button" onClick={() => setParam('category', '')} className={chipCls(selectedCategory === 'All')} aria-pressed={selectedCategory === 'All'}>
                   All
                 </button>
@@ -182,7 +233,7 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
                     )}
                   </button>
                 ))}
-              </div>
+              </div>}
             </>
           )}
         </Container>
@@ -201,6 +252,11 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
               {tagFilter && (
                 <button type="button" onClick={() => setParam('tag', '')} className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-brand-cream px-3 text-sm font-semibold text-brand-navy hover:bg-blue-100">
                   {tagFilter} <X className="h-4 w-4" aria-label="Clear collection filter" />
+                </button>
+              )}
+              {otherMatches > 0 && !sellerInfo && (
+                <button type="button" onClick={() => switchStore(otherStore.key)} className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-semibold text-brand-cta hover:underline">
+                  {otherMatches} more in {otherStore.label} <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>

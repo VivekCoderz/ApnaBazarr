@@ -27,7 +27,7 @@ import CategoryShowcase from '../components/CategoryShowcase';
 import AlmirahShowcase from '../components/AlmirahShowcase';
 import WaitlistBand from '../components/WaitlistBand';
 import ProductSpotlight from '../components/ProductSpotlight';
-import { ProductGridSkeleton } from '../components/ProductSkeleton';
+import { ProductGridSkeleton, PRODUCT_GRID } from '../components/ProductSkeleton';
 import RecentlyViewed from '../components/RecentlyViewed';
 import ProductCard from '../components/ProductCard';
 import Container, { Section } from '../components/ui/Container';
@@ -45,7 +45,7 @@ const MIN_FULL_CATALOGUE = 8;
 // From this many products the homepage shows a grid; below it a large "featured" spotlight
 const MIN_FOR_GRID = 4;
 
-const GRID_CLASS = 'grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4';
+const GRID_CLASS = PRODUCT_GRID;
 
 // True on tablet/desktop widths. The 3D almirah is hidden on phones anyway; not building
 // it there saves ~100 DOM nodes and its GPU layers on cheap devices.

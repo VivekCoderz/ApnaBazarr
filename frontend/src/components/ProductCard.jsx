@@ -10,7 +10,7 @@ import HeartIcon from './ui/HeartIcon';
 const cardImage = (url) =>
   localImage(url, 480) || (url && url.includes('res.cloudinary.com') && url.includes('/upload/')
     // c_limit: the whole photo, never cropped, so the mat's shape and edges stay visible
-    ? url.replace('/upload/', '/upload/w_480,h_600,c_limit,q_auto,f_auto/')
+    ? url.replace('/upload/', '/upload/w_480,h_480,c_limit,q_auto,f_auto/')
     : url);
 
 // Fade a photo in once it has loaded (CSS: img[data-fade]); no re-render needed
@@ -31,8 +31,8 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift">
       <Link to={href} className="flex h-full flex-col" aria-label={`${name}, ${formatPrice(product.price)}`}>
-        {/* Image 4:5 */}
-        <span className="relative block aspect-[4/5] overflow-hidden bg-white">
+        {/* Square image: keeps cards short so more fit on screen */}
+        <span className="relative block aspect-square overflow-hidden bg-white">
           <img
             src={cardImage(product.image)}
             alt={name}
@@ -43,7 +43,7 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
             onLoad={priority ? undefined : markLoaded}
             onError={priority ? undefined : markLoaded}
             width="480"
-            height="600"
+            height="480"
             className={`h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-105 ${isOutOfStock && !isComingSoon(product) ? 'opacity-60' : ''}`}
           />
           <span className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
@@ -65,11 +65,11 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
         </span>
 
         {/* Details */}
-        <span className={`flex flex-1 flex-col gap-1 ${compact ? 'p-2.5' : 'p-3 sm:p-4'}`}>
+        <span className={`flex flex-1 flex-col gap-1 ${compact ? 'p-2.5' : 'p-3'}`}>
           {!compact && (
             <span className="text-xs font-semibold text-slate-500">{categoryLabel(product.category)}</span>
           )}
-          <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-navy sm:text-[15px]">
+          <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-navy">
             {name}
           </span>
           {product.colors?.length > 1 && (
@@ -85,7 +85,7 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
           )}
 
           <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-            <span className="text-lg font-semibold text-brand-cta sm:text-xl">{formatPrice(product.price)}</span>
+            <span className="text-lg font-semibold text-brand-cta">{formatPrice(product.price)}</span>
             {product.originalPrice > product.price && (
               <s className="text-xs text-slate-500 sm:text-sm">{formatPrice(product.originalPrice)}</s>
             )}

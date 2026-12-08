@@ -9,6 +9,7 @@ export default function MobileDrawer({ isOpen, onClose, cartCount, wishlistCount
   const navLinks = [
     { label: 'Home', to: '/' },
     { label: 'All Products', to: '/shop' },
+    { label: 'Electronics', to: '/shop?store=electronics' },
     { label: 'Cart', to: '/cart' },
     { label: 'My Orders', to: '/orders' },
     { label: 'Wishlist', to: '/wishlist' },
