@@ -152,6 +152,27 @@ h1, h2, h3,
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Shop switch: the navy pill slides between the two shops, and the new shop's
+   cards rise in one after another (--i = card index, capped so long lists stay quick) */
+.store-pill {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes storeCardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.store-enter > * {
+  animation: storeCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms);
+}
+.store-enter-head {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-pill { transition: none; }
+  .store-enter > *, .store-enter-head { animation: none; }
+}
+
 @keyframes slideLeft {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }

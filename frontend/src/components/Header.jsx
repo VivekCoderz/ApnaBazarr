@@ -4,7 +4,7 @@ import { Search, Heart, ShoppingBag, User, Menu, Package, Settings, LogOut, Chev
 import { formatPrice, cloudinaryImage, displayName } from '../utils/format';
 import { pop } from './ui/motion';
 import DeliverTo from './DeliverTo';
-import { categoryLabel, categoryHref, storeHref, NAV_CATEGORIES, whatsappUrl, PHONE_DISPLAY, SELLER_MARKETPLACE_ENABLED } from '../config/store';
+import { categoryLabel, categoryHref, NAV_CATEGORIES, whatsappUrl, PHONE_DISPLAY, SELLER_MARKETPLACE_ENABLED } from '../config/store';
 
 // Typewriter search hint. Its own component so the ticks re-render only this <span>,
 // not the whole header. Each tick still costs a style/paint/composite pass on the whole
@@ -66,7 +66,6 @@ export default function Header({
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const activeCategory = pathname === '/shop' ? new URLSearchParams(search).get('category') : null;
-  const isElectronicsShop = pathname === '/shop' && (new URLSearchParams(search).get('store') === 'electronics' || activeCategory === 'Electronics');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [showMobileSearchDropdown, setShowMobileSearchDropdown] = useState(false);
@@ -512,17 +511,9 @@ export default function Header({
             <li>
               <Link
                 to="/shop"
-                className={`relative flex h-12 items-center whitespace-nowrap px-3 text-[15px] font-semibold transition-colors ${pathname === '/shop' && !activeCategory && !isElectronicsShop ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
+                className={`relative flex h-12 items-center whitespace-nowrap px-3 text-[15px] font-semibold transition-colors ${pathname === '/shop' && !activeCategory ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
               >
                 All products
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={storeHref('electronics')}
-                className={`relative flex h-12 items-center whitespace-nowrap px-3 text-[15px] font-semibold transition-colors ${isElectronicsShop ? 'text-brand-cta' : 'text-ink hover:text-brand-cta'}`}
-              >
-                Electronics
               </Link>
             </li>
           </ul>
