@@ -10,6 +10,7 @@ import Container from '../components/ui/Container';
 import SectionHeader from '../components/ui/SectionHeader';
 import Button from '../components/ui/Button';
 import CategoryGlyph from '../components/ui/CategoryGlyph';
+import StoreSwitch from '../components/StoreSwitch';
 import { categoryLabel, categoryTiles, notifyMeUrl, ELECTRONICS, STORES, storeOf } from '../config/store';
 import { useSeo } from '../utils/seo';
 import { PRODUCT_GRID } from '../components/ProductSkeleton';
@@ -189,32 +190,7 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
             <>
               {/* Shop switch: home textiles | electronics (shown once electronics are listed).
                   It names the shop, so the big title only appears for a search or a category. */}
-              {hasSwitch && (
-                <div className="relative grid w-full max-w-md grid-cols-2 rounded-xl border border-line bg-white p-1 shadow-card" role="tablist" aria-label="Choose a shop">
-                  <span
-                    aria-hidden="true"
-                    className="store-pill absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg bg-brand-navy shadow-sm"
-                    style={{ transform: isElectronics ? 'translateX(100%)' : 'none' }}
-                  />
-                  {STORES.map(s => {
-                    const active = s.key === store;
-                    return (
-                      <button
-                        key={s.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => !active && switchStore(s.key)}
-                        className={`relative z-10 flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm sm:gap-2 sm:px-3 sm:text-[15px] font-semibold transition-colors duration-300 ${active ? 'text-white' : 'text-slate-600 hover:text-brand-navy'}`}
-                      >
-                        <CategoryGlyph name={s.key === 'electronics' ? ELECTRONICS : 'Bedsheet'} className="hidden h-[18px] w-[18px] min-[400px]:block" />
-                        {s.label}
-                        <span className={`rounded-full px-1.5 text-xs transition-colors duration-300 ${active ? 'bg-white/20' : 'bg-slate-100'}`}>{storeCount(s.key)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              {hasSwitch && <StoreSwitch store={store} onChange={switchStore} counts={{ home: storeCount('home'), electronics: storeCount('electronics') }} />}
               <h1 className={showTitle ? 'text-[28px] font-semibold leading-tight text-brand-navy sm:text-3xl' : 'sr-only'}>{title}</h1>
               <p key={store} className={`store-enter-head min-h-12 text-base text-slate-600 sm:min-h-0 ${showTitle ? 'mt-1' : 'mt-3'}`}>
                 {loading && products.length === 0

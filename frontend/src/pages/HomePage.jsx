@@ -34,7 +34,8 @@ import Container, { Section } from '../components/ui/Container';
 import SectionHeader from '../components/ui/SectionHeader';
 import Button from '../components/ui/Button';
 import TiltCard from '../components/ui/TiltCard';
-import { whatsappUrl, PHONE_DISPLAY, EMAIL } from '../config/store';
+import { whatsappUrl, PHONE_DISPLAY, EMAIL, storeOf, storeHref } from '../config/store';
+import StoreSwitch from '../components/StoreSwitch';
 import { getActiveCampaign, sortForHomeGrid } from '../config/campaign';
 import { rankForVisitor } from '../utils/personalize';
 import { useSeo } from '../utils/seo';
@@ -126,16 +127,21 @@ const RESELLER_BENEFITS = [
   { icon: Wallet, title: 'Commission to your UPI', text: 'Earn on every order that comes through your link.' }
 ];
 
-function ProductsSection({ products, loading, onAddToCart, onQuickView, onToggleWishlist, wishlistItems, cartItems }) {
+function ProductsSection({ products, loading, store = 'home', storeSwitch = null, onAddToCart, onQuickView, onToggleWishlist, wishlistItems, cartItems }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const campaign = getActiveCampaign();
-  const gridTitle = campaign.gridTitle || 'All Products';
+  const isElectronics = store === 'electronics';
+  const gridTitle = isElectronics ? 'Electronics' : campaign.gridTitle || 'All Products';
   // Products this shopper opened or added to cart (and their category) come first
-  const { list: gridProducts, personalized } = rankForVisitor(sortForHomeGrid(campaign, products));
+  const ranked = rankForVisitor(isElectronics ? products : sortForHomeGrid(campaign, products));
+  const gridProducts = ranked.list;
+  const personalized = ranked.personalized && !isElectronics;
+  const viewAll = storeHref(store);
 
   if (loading && products.length === 0) {
     return (
       <Section tone="cream" aria-label="Loading products">
+        {storeSwitch}
         <SectionHeader eyebrow="Featured" title={gridTitle} />
         {/* Grid-shaped (the usual result), so the page below moves less when products arrive */}
         <ProductGridSkeleton count={4} className={GRID_CLASS} />
@@ -154,16 +160,17 @@ function ProductsSection({ products, loading, onAddToCart, onQuickView, onToggle
   });
 
   // 1–3 products: a large spotlight for the first, small cards for the rest
-  if (gridProducts.length < MIN_FOR_GRID) {
+  if (gridProducts.length < MIN_FOR_GRID && !isElectronics) {
     const [first, ...rest] = gridProducts;
     return (
       <Section tone="cream" aria-labelledby="home-grid-title">
+        {storeSwitch}
         <SectionHeader
           id="home-grid-title"
           eyebrow={personalized ? 'Picked for you' : 'Featured'}
           title={personalized ? 'Based on what you looked at' : gridTitle}
           description="Hand-picked in Panipat and ready to ship."
-          action={{ label: 'View all products', to: '/shop' }}
+          action={{ label: 'View all products', to: viewAll }}
         />
         <ProductSpotlight
           product={first}
@@ -184,14 +191,21 @@ function ProductsSection({ products, loading, onAddToCart, onQuickView, onToggle
   const remaining = gridProducts.length - visibleProducts.length;
   return (
     <Section tone="cream" aria-labelledby="home-grid-title">
-      <SectionHeader
-        id="home-grid-title"
-        eyebrow={personalized ? 'Picked for you' : `${gridProducts.length} products`}
-        title={personalized ? 'Based on what you looked at' : gridTitle}
-        action={{ label: 'View all', to: '/shop' }}
-      />
-      <div className={GRID_CLASS}>
-        {visibleProducts.map(product => <ProductCard key={product.id} {...cardProps(product)} />)}
+      {storeSwitch}
+      <div key={`head-${store}`} className="store-enter-head">
+        <SectionHeader
+          id="home-grid-title"
+          eyebrow={personalized ? 'Picked for you' : `${gridProducts.length} products`}
+          title={personalized ? 'Based on what you looked at' : gridTitle}
+          description={isElectronics ? 'Charging cables, checked before dispatch. Cash on delivery.' : undefined}
+          action={{ label: 'View all', to: viewAll }}
+        />
+      </div>
+      {/* key={store}: switching shop remounts the grid so the cards animate in */}
+      <div key={`grid-${store}`} className={`${GRID_CLASS} store-enter`}>
+        {visibleProducts.map((product, i) => (
+          <div key={product.id} style={{ '--i': i }}><ProductCard {...cardProps(product)} /></div>
+        ))}
       </div>
       {remaining > 0 && (
         <div className="mt-8 flex justify-center">
@@ -221,6 +235,13 @@ export default function HomePage({
     description: 'Dhagaro brings affordable home textiles straight from Panipat to your home: bath mats, towels, bedsheets and cushion covers, checked by our team, with cash on delivery and 7-day easy returns.',
     path: '/'
   });
+  // Home Textiles | Electronics switch above the product grid (once electronics are listed)
+  const [store, setStore] = useState('home');
+  const homeProducts = products.filter(p => storeOf(p) === 'home');
+  const electronics = products.filter(p => storeOf(p) === 'electronics');
+  const storeSwitch = electronics.length > 0 ? (
+    <StoreSwitch store={store} onChange={setStore} counts={{ home: homeProducts.length, electronics: electronics.length }} className="mb-6" />
+  ) : null;
   return (
     <div>
       <PhotoBanners />
@@ -236,7 +257,9 @@ export default function HomePage({
       </div>
 
       <ProductsSection
-        products={products}
+        products={store === 'electronics' ? electronics : homeProducts}
+        store={store}
+        storeSwitch={storeSwitch}
         loading={loading}
         onAddToCart={onAddToCart}
         onQuickView={onQuickView}
@@ -253,7 +276,7 @@ export default function HomePage({
           description="Bath mats are in stock. Bedsheets, towels and cushion covers are coming soon."
           action={{ label: 'View all', to: '/shop' }}
         />
-        <CategoryShowcase products={products} loading={loading} />
+        <CategoryShowcase products={homeProducts} loading={loading} />
       </Section>
 
       {/* 3D open-almirah showcase (tablet/desktop; phones already get the 3D hero) */}
@@ -333,7 +356,7 @@ export default function HomePage({
       </Section>
 
       {/* While the catalogue is small, turn visitors into a WhatsApp waitlist */}
-      {!loading && products.length < MIN_FULL_CATALOGUE && (
+      {!loading && homeProducts.length < MIN_FULL_CATALOGUE && (
         <Section className="!pb-0 hidden md:block">
           <WaitlistBand />
         </Section>

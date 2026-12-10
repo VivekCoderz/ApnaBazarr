@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom';
-import { SELLER_MARKETPLACE_ENABLED, storeOf } from './config/store';
+import { SELLER_MARKETPLACE_ENABLED } from './config/store';
 
 import Header from './components/Header';
 import PanipatWelcome from './components/PanipatWelcome';
@@ -135,8 +135,6 @@ function AppContent() {
   const [orders, setOrders] = useState([]);
   // "Buy Now" checkout (/checkout?mode=buynow): just that product, cart untouched
   // Memoised so checkout effects that depend on the item list don't re-run every render
-  // The homepage is the home-textile shop; electronics live in their own shop (/shop?store=electronics)
-  const homeProducts = useMemo(() => products.filter(p => storeOf(p) === 'home'), [products]);
   const buyNowItems = useMemo(
     () => (pathname === '/checkout' && new URLSearchParams(search).get('mode') === 'buynow' ? getBuyNowItems() : []),
     [pathname, search]
@@ -942,7 +940,7 @@ function AppContent() {
             path="/"
             element={
               <HomePage
-                products={homeProducts}
+                products={products}
                 loading={productsLoading}
                 recentlyViewed={recentlyViewed}
                 onAddToCart={handleAddToCart}
