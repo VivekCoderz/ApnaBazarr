@@ -9,8 +9,8 @@ import HeartIcon from './ui/HeartIcon';
 // Cloudinary resize for card images (4:5); local placeholder photos use their 480px WebP
 const cardImage = (url) =>
   localImage(url, 480) || (url && url.includes('res.cloudinary.com') && url.includes('/upload/')
-    // c_limit: the whole photo, never cropped, so the mat's shape and edges stay visible
-    ? url.replace('/upload/', '/upload/w_480,h_480,c_limit,q_auto,f_auto/')
+    // Photo fills the square card edge to edge (no white bars); the CSS crop keeps the centre
+    ? url.replace('/upload/', '/upload/w_480,c_limit,q_auto,f_auto/')
     : url);
 
 // Fade a photo in once it has loaded (CSS: img[data-fade]); no re-render needed
@@ -44,7 +44,7 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
             onError={priority ? undefined : markLoaded}
             width="480"
             height="480"
-            className={`h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-105 ${isOutOfStock && !isComingSoon(product) ? 'opacity-60' : ''}`}
+            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${isOutOfStock && !isComingSoon(product) ? 'opacity-60' : ''}`}
           />
           <span className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
             {isOutOfStock ? (
@@ -65,7 +65,7 @@ export default function ProductCard({ product, onToggleWishlist, isWishlisted, c
         </span>
 
         {/* Details */}
-        <span className={`flex flex-1 flex-col gap-1 ${compact ? 'p-2.5' : 'p-3'}`}>
+        <span className={`flex flex-1 flex-col gap-1 ${compact ? 'p-2.5' : 'p-2.5 sm:p-3'}`}>
           {!compact && (
             <span className="text-xs font-semibold text-slate-500">{categoryLabel(product.category)}</span>
           )}
