@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Star, ShoppingBag, Truck, RotateCcw, Upload, CheckCircle, Sparkles, Video, Loader2, ThumbsUp, ThumbsDown, CornerDownRight, MessageSquare, Banknote, Package, MessageCircle, ChevronRight, ChevronDown, Share2 } from 'lucide-react';
+import { Star, ShoppingBag, Truck, RotateCcw, Upload, CheckCircle, Sparkles, Video, Loader2, ThumbsUp, ThumbsDown, CornerDownRight, MessageSquare, Banknote, Package, MessageCircle, ChevronRight, ChevronDown, Share2, ZoomIn } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { whatsappShareUrl } from '../utils/referral';
 import { useShippingQuote } from '../utils/shipping';
@@ -15,6 +15,7 @@ import SectionHeader from '../components/ui/SectionHeader';
 import CategoryGlyph from '../components/ui/CategoryGlyph';
 import HeartIcon from '../components/ui/HeartIcon';
 import PincodeCheck from '../components/PincodeCheck';
+import ImageLightbox from '../components/ImageLightbox';
 import { startBuyNow } from '../utils/buyNow';
 import { track } from '../utils/analytics';
 import { recordInterest } from '../utils/personalize';
@@ -89,6 +90,8 @@ export default function ProductDetailPage({
   const [selectedColor, setSelectedColor] = useState(product?.colors && product.colors.length > 0 ? product.colors[0] : 'Default');
   const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [hoverZoom, setHoverZoom] = useState(null); // mouse position over the photo, in %
 
   // Product Customization States
   const [customTextVal, setCustomTextVal] = useState('');
@@ -376,8 +379,8 @@ export default function ProductDetailPage({
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex h-5 items-center" aria-hidden="true"><div className="h-3.5 w-48 rounded bg-slate-200 motion-safe:animate-pulse" /></div>
         <div className="mt-4 grid grid-cols-1 items-start gap-8 motion-safe:animate-pulse sm:mt-6 lg:grid-cols-12 lg:gap-14">
-          <div className="aspect-[4/5] rounded-lg bg-slate-200 sm:aspect-square lg:col-span-6" />
-          <div className="space-y-4 lg:col-span-6">
+          <div className="mx-auto aspect-square w-full max-w-xl rounded-lg bg-slate-200 lg:col-span-5" />
+          <div className="space-y-4 lg:col-span-7">
             <div className="h-4 w-24 rounded bg-slate-200" />
             <div className="h-9 w-11/12 rounded bg-slate-200" />
             <div className="h-9 w-1/3 rounded bg-slate-200" />
@@ -543,17 +546,36 @@ export default function ProductDetailPage({
         <div className="mt-4 grid grid-cols-1 items-start gap-8 sm:mt-6 lg:grid-cols-12 lg:gap-14">
 
           {/* Gallery */}
-          <div className="space-y-3 lg:sticky lg:top-36 lg:col-span-6">
+          {/* Photo is capped to the screen height so the whole of it (and the thumbnails)
+              fits at once. Mouse over it: magnifies that spot. Click/tap: full-screen viewer. */}
+          <div className="mx-auto w-full max-w-xl space-y-3 lg:sticky lg:top-36 lg:col-span-5 lg:max-w-[min(100%,calc(100vh-17rem))]">
             <div className="relative overflow-hidden rounded-lg bg-white ring-1 ring-line">
-              <img
-                src={cloudinaryImage(imagesList[activeImageIndex] || product.image, 900)}
-                alt={name}
-                width="900"
-                height="1125"
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-[4/5] w-full object-contain sm:aspect-square"
-              />
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                onPointerMove={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setHoverZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+                }}
+                onPointerLeave={() => setHoverZoom(null)}
+                className="block w-full cursor-zoom-in overflow-hidden"
+                aria-label="Open photo full screen to zoom"
+              >
+                <img
+                  src={cloudinaryImage(imagesList[activeImageIndex] || product.image, 900)}
+                  alt={name}
+                  width="900"
+                  height="900"
+                  fetchPriority="high"
+                  decoding="async"
+                  style={hoverZoom ? { transform: 'scale(2)', transformOrigin: `${hoverZoom.x}% ${hoverZoom.y}%` } : undefined}
+                  className="aspect-square w-full object-contain transition-transform duration-200 ease-out"
+                />
+              </button>
+              <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-card">
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> <span className="sm:hidden">Tap to zoom</span><span className="hidden sm:inline">Click to zoom</span>
+              </span>
               {off > 0 && <Badge tone="sale" className="absolute left-4 top-4">{off}% off</Badge>}
               <button
                 onClick={() => onToggleWishlist(product)}
@@ -584,10 +606,19 @@ export default function ProductDetailPage({
                 ))}
               </div>
             )}
+            {lightboxOpen && (
+              <ImageLightbox
+                images={imagesList.length ? imagesList : [product.image]}
+                index={activeImageIndex}
+                alt={name}
+                onIndexChange={setActiveImageIndex}
+                onClose={() => setLightboxOpen(false)}
+              />
+            )}
           </div>
 
           {/* Details */}
-          <div className="space-y-6 lg:col-span-6">
+          <div className="space-y-6 lg:col-span-7">
             <div className="space-y-2">
               <Link to={`/shop?category=${encodeURIComponent(product.category)}`} className="inline-block text-xs font-semibold text-brand-cta hover:underline">
                 {categoryLabel(product.category)}
