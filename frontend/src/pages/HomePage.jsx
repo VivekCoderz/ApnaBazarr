@@ -137,12 +137,15 @@ function ProductsSection({ products, loading, store = 'home', storeSwitch = null
   const gridProducts = ranked.list;
   const personalized = ranked.personalized && !isElectronics;
   const viewAll = storeHref(store);
+  // Electronics: deep navy circuit backdrop; textiles: the usual warm cream
+  const tone = isElectronics ? 'white' : 'cream';
+  const themeCls = `transition-colors duration-500 ${isElectronics ? 'store-electronics-bg' : ''}`;
 
   if (loading && products.length === 0) {
     return (
-      <Section tone="cream" aria-label="Loading products">
+      <Section tone={tone} className={themeCls} aria-label="Loading products">
         {storeSwitch}
-        <SectionHeader eyebrow="Featured" title={gridTitle} />
+        <SectionHeader eyebrow="Featured" title={gridTitle} onDark={isElectronics} />
         {/* Grid-shaped (the usual result), so the page below moves less when products arrive */}
         <ProductGridSkeleton count={4} className={GRID_CLASS} />
       </Section>
@@ -163,10 +166,11 @@ function ProductsSection({ products, loading, store = 'home', storeSwitch = null
   if (gridProducts.length < MIN_FOR_GRID && !isElectronics) {
     const [first, ...rest] = gridProducts;
     return (
-      <Section tone="cream" aria-labelledby="home-grid-title">
+      <Section tone={tone} className={themeCls} aria-labelledby="home-grid-title">
         {storeSwitch}
         <SectionHeader
           id="home-grid-title"
+          onDark={isElectronics}
           eyebrow={personalized ? 'Picked for you' : 'Featured'}
           title={personalized ? 'Based on what you looked at' : gridTitle}
           description="Hand-picked in Panipat and ready to ship."
@@ -190,11 +194,12 @@ function ProductsSection({ products, loading, store = 'home', storeSwitch = null
   const visibleProducts = gridProducts.slice(0, visibleCount);
   const remaining = gridProducts.length - visibleProducts.length;
   return (
-    <Section tone="cream" aria-labelledby="home-grid-title">
+    <Section tone={tone} className={themeCls} aria-labelledby="home-grid-title">
       {storeSwitch}
       <div key={`head-${store}`} className="store-enter-head">
         <SectionHeader
           id="home-grid-title"
+          onDark={isElectronics}
           eyebrow={personalized ? 'Picked for you' : `${gridProducts.length} products`}
           title={personalized ? 'Based on what you looked at' : gridTitle}
           description={isElectronics ? 'Charging cables, checked before dispatch. Cash on delivery.' : undefined}

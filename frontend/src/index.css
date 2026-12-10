@@ -173,6 +173,56 @@ h1, h2, h3,
   .store-enter > *, .store-enter-head { animation: none; }
 }
 
+/* Electronics shop backdrop: deep navy with a faint circuit grid */
+.store-electronics-bg {
+  background-color: #0a1730;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.16), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(99, 102, 241, 0.18), transparent 45%),
+    linear-gradient(rgba(148, 197, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 197, 255, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+}
+
+/* Full-screen shop change: a circle opens from the tapped button, the shop's
+   motif draws itself, then the layer fades to show the new shop underneath */
+.store-wipe {
+  clip-path: circle(0 at var(--x, 50%) var(--y, 30%));
+  animation: storeWipeOpen 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards, storeWipeOut 0.45s ease 0.85s forwards;
+}
+@keyframes storeWipeOpen { to { clip-path: circle(150% at var(--x, 50%) var(--y, 30%)); } }
+@keyframes storeWipeOut { to { opacity: 0; } }
+.store-wipe .draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: storeDraw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+}
+@keyframes storeDraw { to { stroke-dashoffset: 0; } }
+.store-wipe .node { opacity: 0; transform-box: fill-box; transform-origin: center; animation: storeNode 0.4s ease-out forwards; }
+@keyframes storeNode { from { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.6); } to { opacity: 1; transform: scale(1); } }
+.store-wipe .badge { animation: storeBadge 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+@keyframes storeBadge { from { opacity: 0; transform: translateY(16px) scale(0.9); } to { opacity: 1; transform: none; } }
+.store-wipe .glow { animation: storeGlow 1s ease-in-out 0.2s both; }
+@keyframes storeGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); } 50% { filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)); } }
+
+/* Category arches: rise in one by one when scrolled into view; lift on hover */
+.arch-tile { opacity: 0; transform: translateY(18px); }
+.arch-in .arch-tile {
+  animation: archIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes archIn { to { opacity: 1; transform: none; } }
+.arch-shape { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease; }
+.group:hover .arch-shape { transform: translateY(-6px); box-shadow: 0 14px 28px -12px rgba(11, 42, 85, 0.35); }
+.arch-shape img { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.group:hover .arch-shape img { transform: scale(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  .store-wipe { display: none; }
+  .arch-tile, .arch-in .arch-tile { opacity: 1; transform: none; animation: none; }
+  .arch-shape, .arch-shape img { transition: none; }
+}
+
 @keyframes slideLeft {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }

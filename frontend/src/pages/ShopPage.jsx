@@ -174,14 +174,15 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
     }`;
 
   return (
-    <div className="bg-white">
+    // Electronics gets its own look: deep navy with a circuit grid (textiles stay light)
+    <div className={`transition-colors duration-500 ${isElectronics ? 'store-electronics-bg' : 'bg-white'}`}>
       {/* Page header */}
-      <div className="border-b border-line bg-brand-cream">
+      <div className={isElectronics ? 'border-b border-white/10' : 'border-b border-line bg-brand-cream'}>
         <Container className="py-6 sm:py-10">
-          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1 text-sm text-slate-600">
-            <Link to="/" className="hover:text-brand-navy">Home</Link>
+          <nav aria-label="Breadcrumb" className={`mb-3 flex items-center gap-1 text-sm ${isElectronics ? 'text-slate-300' : 'text-slate-600'}`}>
+            <Link to="/" className={isElectronics ? 'hover:text-white' : 'hover:text-brand-navy'}>Home</Link>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            <span className="font-semibold text-ink">Shop</span>
+            <span className={`font-semibold ${isElectronics ? 'text-white' : 'text-ink'}`}>Shop</span>
           </nav>
 
           {sellerInfo ? (
@@ -191,8 +192,8 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
               {/* Shop switch: home textiles | electronics (shown once electronics are listed).
                   It names the shop, so the big title only appears for a search or a category. */}
               {hasSwitch && <StoreSwitch store={store} onChange={switchStore} counts={{ home: storeCount('home'), electronics: storeCount('electronics') }} />}
-              <h1 className={showTitle ? 'text-[28px] font-semibold leading-tight text-brand-navy sm:text-3xl' : 'sr-only'}>{title}</h1>
-              <p key={store} className={`store-enter-head min-h-12 text-base text-slate-600 sm:min-h-0 ${showTitle ? 'mt-1' : 'mt-3'}`}>
+              <h1 className={showTitle ? `text-[28px] font-semibold leading-tight sm:text-3xl ${isElectronics ? 'text-white' : 'text-brand-navy'}` : 'sr-only'}>{title}</h1>
+              <p key={store} className={`store-enter-head min-h-12 text-base sm:min-h-0 ${isElectronics ? 'text-sky-100/80' : 'text-slate-600'} ${showTitle ? 'mt-1' : 'mt-3'}`}>
                 {loading && products.length === 0
                   ? 'Loading products…'
                   : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} · ${isElectronics ? 'checked before dispatch' : 'straight from Panipat'} · cash on delivery`}
@@ -245,7 +246,7 @@ export default function ShopPage({ products, loading = false, onAddToCart, onQui
                 </button>
               )}
             </div>
-            <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+            <label className={`flex items-center gap-2 text-sm font-semibold ${isElectronics ? 'text-slate-300' : 'text-slate-600'}`}>
               Sort by
               <select
                 value={sortBy}
